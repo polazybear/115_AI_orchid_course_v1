@@ -687,4 +687,410 @@
 
           ctx.beginPath();
           ctx.moveTo(b.x - arm, b.y);
-          ctx.lineTo(b
+          ctx.lineTo(b.x + arm, b.y);
+          ctx.moveTo(b.x, b.y - arm);
+          ctx.lineTo(b.x, b.y + arm);
+          ctx.stroke();
+
+          ctx.font = `bold ${12 / scale}px sans-serif`;
+          ctx.fillText(`${style.label} [R${b.repeat}-#${b.plantId}]`, b.x + (8 / scale), b.y - (6 / scale));
+        } else {
+          // 方框類別：leaf, UP_symptom, DOWN_symptom, UP_ROI, DOWN_ROI
+          if (b.type === 'UP_ROI' || b.type === 'DOWN_ROI') {
+            ctx.setLineDash([6 / scale, 4 / scale]);
+          } else {
+            ctx.setLineDash([]);
+          }
+
+          ctx.strokeRect(b.x, b.y, b.w, b.h);
+          ctx.fillStyle = style.color + '22';
+          ctx.fillRect(b.x, b.y, b.w, b.h);
+          ctx.setLineDash([]);
+          
+          ctx.fillStyle = style.color;
+          ctx.font = `bold ${13 / scale}px sans-serif`;
+
+          if (b.type === 'UP_symptom' || b.type === 'DOWN_symptom') {
+            // 同一個框內整合顯示：病徵類別 + 重複 + 個體編號 + Rank + 自動計算病斑大小
+            const areaStr = formatAreaText(b.w, b.h, ratio);
+            const tag = `${style.label} [R${b.repeat}-#${b.plantId}] Rank:${b.rank} | ${areaStr}`;
+            ctx.fillText(tag, b.x, b.y - (5 / scale));
+          } else if (b.type === 'UP_ROI' || b.type === 'DOWN_ROI') {
+            // ROI 框顯示於框的下方，避免與病徵框上方文字重疊
+            const tag = `ROI ${b.roiMm}×${b.roiMm}mm [R${b.repeat}-#${b.plantId}]`;
+            ctx.fillText(tag, b.x, b.y + b.h + (14 / scale));
+          } else if (b.type === 'leaf') {
+            ctx.fillText(`Leaf [R${b.repeat}-#${b.plantId}]`, b.x, b.y - (5 / scale));
+          }
+        }
+      });
+
+      // 繪製正在拖曳中的框線
+      if (isDrawing && currentRect) {
+        ctx.strokeStyle = CLASS_MAP[currentTool].color;
+        ctx.lineWidth = 2.5 / scale;
+        if (currentTool === 'scale_bar') {
+          ctx.beginPath();
+          ctx.moveTo(currentRect.x1, currentRect.y1);
+          ctx.lineTo(currentRect.x2, currentRect.y2);
+          ctx.stroke();
+        } else {
+          ctx.strokeRect(currentRect.x, currentRect.y, currentRect.w, currentRect.h);
+          // 拖曳病徵框時即時預覽面積大小
+          if (currentTool === 'UP_symptom' || currentTool === 'DOWN_symptom') {
+            ctx.fillStyle = CLASS_MAP[currentTool].color;
+            ctx.font = `bold ${13 / scale}px sans-serif`;
+            ctx.fillText(formatAreaText(currentRect.w, currentRect.h, ratio), currentRect.x, currentRect.y - (5 / scale));
+          }
+        }
+      }
+
+      ctx.restore();
+    }
+
+    canvas.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const zoomFactor = e.deltaY < 0 ? 1.12 : 0.88;
+      const mouseX = e.clientX - canvas.offsetLeft;
+      const mouseY = e.clientY - canvas.offsetTop;
+      panX = mouseX - (mouseX - panX) * zoomFactor;
+      panY = mouseY - (mouseY - panY) * zoomFactor;
+      scale *= zoomFactor;
+      document.getElementById('zoom-level').innerText = `${Math.round(scale * 100)}%`;
+      draw();
+    });
+
+    window.addEventListener('keydown', (e) => { if (e.code === 'Space') isPanning = true; });
+    window.addEventListener('keyup', (e) => { if (e.code === 'Space') isPanning = false; });
+
+    canvas.addEventListener('mousedown', (e) => {
+      if (e.button === 1 || isPanning) {
+        isPanning = true;
+        startPanX = e.clientX - panX;
+        startPanY = e.clientY - panY;
+        return;
+      }
+      if (currentFileIndex === -1) return;
+
+      const rect = canvas.getBoundingClientRect();
+      const clickX = (e.clientX - rect.left - panX) / scale;
+      const clickY = (e.clientY - rect.top - panY) / scale;
+
+      // 接種點模式（UP_point / DOWN_point）：單擊打點標示
+      if (currentTool === 'UP_point' || currentTool === 'DOWN_point') {
+        const repeatVal = document.getElementById('attr-repeat').value.trim() || '1';
+        const plantId = document.getElementById('plant-id-select').value;
+        const fname = fileList[currentFileIndex].name;
+
+        projectData[fname].items.push({
+          type: currentTool,
+          repeat: repeatVal,
+          plantId: plantId,
+          x: clickX,
+          y: clickY
+        });
+
+        saveToLocalStorage();
+        renderAnnotationList();
+        renderFileList();
+        draw();
+        return;
+      }
+
+      startX = clickX;
+      startY = clickY;
+      isDrawing = true;
+    });
+
+    canvas.addEventListener('mousemove', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const currX = (e.clientX - rect.left - panX) / scale;
+      const currY = (e.clientY - rect.top - panY) / scale;
+
+      if (isPanning && e.buttons) {
+        panX = e.clientX - startPanX;
+        panY = e.clientY - startPanY;
+        draw();
+        return;
+      }
+
+      if (isDrawing) {
+        if (currentTool === 'scale_bar') {
+          currentRect = { x1: startX, y1: startY, x2: currX, y2: currY };
+        } else {
+          currentRect = {
+            x: Math.min(startX, currX),
+            y: Math.min(startY, currY),
+            w: Math.abs(currX - startX),
+            h: Math.abs(currY - startY)
+          };
+        }
+        draw();
+      }
+    });
+
+    canvas.addEventListener('mouseup', () => {
+      if (isDrawing && currentRect) {
+        const isValid = currentTool === 'scale_bar' 
+          ? Math.hypot(currentRect.x2 - currentRect.x1, currentRect.y2 - currentRect.y1) > 5
+          : (currentRect.w > 4 && currentRect.h > 4);
+
+        if (isValid) {
+          const repeatVal = document.getElementById('attr-repeat').value.trim() || '1';
+          const plantId = document.getElementById('plant-id-select').value;
+          const rankVal = document.getElementById('rank-select').value;
+          const mmVal = parseFloat(document.getElementById('scale-mm-input').value) || 10;
+          const fname = fileList[currentFileIndex].name;
+
+          const newItem = {
+            type: currentTool,
+            repeat: currentTool === 'scale_bar' ? null : repeatVal,
+            plantId: currentTool === 'scale_bar' ? null : plantId,
+            rank: (currentTool === 'UP_symptom' || currentTool === 'DOWN_symptom') ? rankVal : null,
+            mm: currentTool === 'scale_bar' ? mmVal : null,
+            ...currentRect
+          };
+
+          projectData[fname].items.push(newItem);
+
+          // 若為比例尺，更新換算比
+          if (currentTool === 'scale_bar') {
+            const pxLength = Math.hypot(newItem.x2 - newItem.x1, newItem.y2 - newItem.y1);
+            const ratio = pxLength / mmVal;
+            projectData[fname].pxPerMm = ratio;
+            globalPxPerMm = ratio;
+            updateScaleDisplay(ratio);
+          }
+
+          // 若為病徵範圍框且開啟自動生成 10x10mm ROI，依比例尺以病徵中心自動產生 ROI 框
+          if ((currentTool === 'UP_symptom' || currentTool === 'DOWN_symptom') && document.getElementById('auto-roi-checkbox').checked) {
+            const ratio = getActivePxPerMm();
+            if (ratio) {
+              const roiMm = parseFloat(document.getElementById('roi-mm-input').value) || 10;
+              const sidePx = roiMm * ratio;
+              const centerX = newItem.x + newItem.w / 2;
+              const centerY = newItem.y + newItem.h / 2;
+              const roiType = currentTool === 'UP_symptom' ? 'UP_ROI' : 'DOWN_ROI';
+
+              projectData[fname].items.push({
+                type: roiType,
+                repeat: repeatVal,
+                plantId: plantId,
+                rank: null,
+                roiMm: roiMm,
+                x: Math.max(0, centerX - sidePx / 2),
+                y: Math.max(0, centerY - sidePx / 2),
+                w: sidePx,
+                h: sidePx
+              });
+            } else {
+              alert('提醒：尚未畫比例尺線段，因此無法自動生成 10×10mm ROI 框（病徵範圍已儲存）。請先畫比例尺！');
+            }
+          }
+
+          saveToLocalStorage();
+          renderAnnotationList();
+          renderFileList();
+        }
+      }
+      isDrawing = false;
+      currentRect = null;
+      draw();
+    });
+
+    function setTool(tool) {
+      currentTool = tool;
+      document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
+      document.querySelector(`[data-class="${tool}"]`).classList.add('active');
+
+      const hintEl = document.getElementById('mode-hint');
+      if (tool === 'UP_point' || tool === 'DOWN_point') {
+        hintEl.innerText = '模式：單擊接種中心點打上座標標記';
+        hintEl.style.color = '#ff6b81';
+      } else if (tool === 'scale_bar') {
+        hintEl.innerText = '模式：沿著比例尺兩端拖曳畫直線';
+        hintEl.style.color = '#00d2d3';
+      } else if (tool === 'UP_symptom' || tool === 'DOWN_symptom') {
+        hintEl.innerText = '模式：框選病徵 (自動綁定重複/個體/Rank並生成10mm ROI)';
+        hintEl.style.color = '#ff4757';
+      } else {
+        hintEl.innerText = '模式：按住左鍵拖曳框選整片葉片';
+        hintEl.style.color = '#2ed573';
+      }
+      draw();
+    }
+
+    function renderAnnotationList() {
+      const ul = document.getElementById('annotation-list');
+      ul.innerHTML = '';
+      const fname = fileList[currentFileIndex]?.name;
+      if (!fname || !projectData[fname]) return;
+      const ratio = getActivePxPerMm();
+
+      // 缺株清單
+      projectData[fname].missingPlants.forEach((m, idx) => {
+        const li = document.createElement('li');
+        li.style.color = '#ffa502';
+        li.innerHTML = `
+          <span>[缺株 Missing] R${m.repeat} - 個體 #${m.plantId}</span>
+          <button class="btn btn-danger" style="padding:2px 6px; font-size:0.65rem;" onclick="removeMissing(${idx})">移除</button>
+        `;
+        ul.appendChild(li);
+      });
+
+      // 標註項目清單
+      projectData[fname].items.forEach((b, idx) => {
+        const li = document.createElement('li');
+        let desc = `<b>${CLASS_MAP[b.type].label}</b>`;
+        if (b.repeat && b.plantId) desc += ` [R${b.repeat}-#${b.plantId}]`;
+
+        if (b.type === 'UP_symptom' || b.type === 'DOWN_symptom') {
+          const areaStr = formatAreaText(b.w, b.h, ratio);
+          desc += ` | Rank:<b>${b.rank}</b> | <span style="color:#2ed573;">${areaStr}</span>`;
+        } else if (b.type === 'UP_ROI' || b.type === 'DOWN_ROI') {
+          desc += ` (${b.roiMm}×${b.roiMm}mm ROI)`;
+        } else if (b.type === 'UP_point' || b.type === 'DOWN_point') {
+          desc += ` (${Math.round(b.x)}, ${Math.round(b.y)})`;
+        } else if (b.type === 'scale_bar') {
+          desc += ` [${b.mm}mm]`;
+        }
+
+        li.innerHTML = `
+          <span>${desc}</span>
+          <button class="btn btn-danger" style="padding:2px 6px; font-size:0.65rem;" onclick="deleteItem(${idx})">刪除</button>
+        `;
+        ul.appendChild(li);
+      });
+    }
+
+    function removeMissing(idx) {
+      const fname = fileList[currentFileIndex].name;
+      projectData[fname].missingPlants.splice(idx, 1);
+      saveToLocalStorage();
+      renderAnnotationList();
+      renderFileList();
+    }
+
+    function deleteItem(idx) {
+      const fname = fileList[currentFileIndex].name;
+      projectData[fname].items.splice(idx, 1);
+      saveToLocalStorage();
+      renderAnnotationList();
+      renderFileList();
+      draw();
+    }
+
+    // 匯出 YOLO 訓練格式 (.txt 與 classes.txt)
+    function exportYOLO() {
+      const allFilenames = Object.keys(projectData);
+      if (allFilenames.length === 0) return alert('尚無資料可匯出');
+      let exportedCount = 0;
+
+      allFilenames.forEach(fname => {
+        const data = projectData[fname];
+        if (!data || data.items.length === 0 || !data.imgWidth || !data.imgHeight) return;
+
+        let txtLines = [];
+        data.items.forEach(b => {
+          const classId = CLASS_MAP[b.type]?.id;
+          if (classId === null || classId === undefined) return; // 排除比例尺與純點標記
+          const xCenter = (b.x + b.w / 2) / data.imgWidth;
+          const yCenter = (b.y + b.h / 2) / data.imgHeight;
+          const wNorm = b.w / data.imgWidth;
+          const hNorm = b.h / data.imgHeight;
+          txtLines.push(`${classId} ${xCenter.toFixed(6)} ${yCenter.toFixed(6)} ${wNorm.toFixed(6)} ${hNorm.toFixed(6)}`);
+        });
+
+        if (txtLines.length > 0) {
+          const txtFileName = fname.substring(0, fname.lastIndexOf('.')) + '.txt';
+          downloadFile(txtFileName, txtLines.join('\n'));
+          exportedCount++;
+        }
+      });
+
+      if (exportedCount > 0) {
+        downloadFile('classes.txt', 'leaf\nUP_symptom\nDOWN_symptom\nUP_ROI\nDOWN_ROI');
+      } else {
+        alert('尚未繪製任何 YOLO 方框標註');
+      }
+    }
+
+    // 匯出完整科研 CSV（整合 Repeat / Individual / Rank / 病斑大小 / 接種點座標 / 10x10 ROI 座標）
+    function exportCSV() {
+      const headers = [
+        'Variety', 'Treatment', 'Repeat', 'Individual', 'Side', 'DAI', 
+        'Rank', 'Status', 'Symptom_Area_px2', 'Symptom_Area_mm2', 
+        'Site_Point_px', 'ROI_10mm_Box_px', 'Filename'
+      ];
+      let csvRows = [headers.join(',')];
+
+      Object.keys(projectData).forEach(fname => {
+        const data = projectData[fname];
+        if (!data) return;
+        const m = data.meta;
+        const ratio = data.pxPerMm || globalPxPerMm;
+
+        // 1. 缺株紀錄
+        data.missingPlants.forEach(miss => {
+          ['Up', 'Down'].forEach(side => {
+            csvRows.push([
+              m.variety, m.treatment, miss.repeat, miss.plantId, side, m.dai,
+              'NA', 'Missing', 'NA', 'NA', 'NA', 'NA', fname
+            ].join(','));
+          });
+        });
+
+        // 2. 收集本張圖內所有的 (Repeat + Individual) 組合
+        const keys = new Set();
+        data.items.forEach(b => {
+          if (b.repeat && b.plantId && b.type !== 'leaf') {
+            keys.add(`${b.repeat}|||${b.plantId}`);
+          }
+        });
+
+        keys.forEach(key => {
+          const [rep, pid] = key.split('|||');
+          ['Up', 'Down'].forEach(side => {
+            const sympType = side === 'Up' ? 'UP_symptom' : 'DOWN_symptom';
+            const roiType  = side === 'Up' ? 'UP_ROI' : 'DOWN_ROI';
+            const ptType   = side === 'Up' ? 'UP_point' : 'DOWN_point';
+
+            const sympBox = data.items.find(b => b.repeat === rep && b.plantId === pid && b.type === sympType);
+            const roiBox  = data.items.find(b => b.repeat === rep && b.plantId === pid && b.type === roiType);
+            const ptObj   = data.items.find(b => b.repeat === rep && b.plantId === pid && b.type === ptType);
+
+            if (sympBox || roiBox || ptObj) {
+              const rank = sympBox ? sympBox.rank : 'NA';
+              const areaPx = sympBox ? (sympBox.w * sympBox.h).toFixed(2) : 'NA';
+              const areaMm = (sympBox && ratio) ? ((sympBox.w * sympBox.h) / (ratio * ratio)).toFixed(2) : 'NA';
+              const ptStr  = ptObj ? `${Math.round(ptObj.x)}_${Math.round(ptObj.y)}` : 'NA';
+              const roiStr = roiBox ? `${Math.round(roiBox.x)}_${Math.round(roiBox.y)}_${Math.round(roiBox.w)}x${Math.round(roiBox.h)}` : 'NA';
+
+              csvRows.push([
+                m.variety, m.treatment, rep, pid, side, m.dai,
+                rank, 'Present', areaPx, areaMm, ptStr, roiStr, fname
+              ].join(','));
+            }
+          });
+        });
+      });
+
+      downloadFile('orchid_phenotype_annotations.csv', csvRows.join('\n'));
+    }
+
+    function exportJSON() {
+      downloadFile('orchid_annotation_backup.json', JSON.stringify(projectData, null, 2));
+    }
+
+    function downloadFile(filename, text) {
+      const element = document.createElement('a');
+      element.setAttribute('href', 'data:text/plain;charset=utf-8,' + encodeURIComponent(text));
+      element.setAttribute('download', filename);
+      element.style.display = 'none';
+      document.body.appendChild(element);
+      element.click();
+      document.body.removeChild(element);
+    }
+  </script>
+</body>
+</html>

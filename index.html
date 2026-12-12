@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>蝴蝶蘭黃葉病離葉接種影像標註與表現型系統 (Research Edition v6)</title>
+  <title>蝴蝶蘭黃葉病離葉接種影像標註與表現型系統 (Research Edition v7)</title>
   <style>
     :root {
       --bg-dark: #18181f;
@@ -30,11 +30,12 @@
 
     /* Layout */
     #sidebar-left {
-      width: 265px;
+      width: 260px;
       background-color: var(--bg-panel);
       border-right: 1px solid var(--border);
       display: flex;
       flex-direction: column;
+      flex-shrink: 0;
     }
     #main-canvas-container {
       flex: 1;
@@ -44,23 +45,24 @@
       cursor: crosshair;
     }
     #sidebar-right {
-      width: 390px;
+      width: 400px;
       background-color: var(--bg-panel);
       border-left: 1px solid var(--border);
       display: flex;
       flex-direction: column;
-      padding: 12px;
-      gap: 8px;
+      padding: 10px 12px;
+      gap: 7px;
       overflow-y: auto;
+      flex-shrink: 0;
     }
 
     .section-title {
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.7px;
+      letter-spacing: 0.6px;
       color: var(--text-muted);
-      margin-bottom: 5px;
+      margin-bottom: 4px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -69,7 +71,8 @@
       background-color: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: 6px;
-      padding: 8px 10px;
+      padding: 8px 9px;
+      flex-shrink: 0;
     }
     .btn {
       background-color: var(--accent);
@@ -79,7 +82,7 @@
       border-radius: 4px;
       cursor: pointer;
       font-weight: 600;
-      font-size: 0.8rem;
+      font-size: 0.79rem;
       transition: background 0.15s;
     }
     .btn:hover { background-color: var(--accent-hover); }
@@ -89,16 +92,15 @@
     .btn-warning:hover { background-color: #b9770e; }
     .btn-danger { background-color: #c0392b; }
     .btn-edit { background-color: #2980b9; }
-    .btn-edit:hover { background-color: #3498db; }
 
     select, input[type="text"], input[type="number"] {
       width: 100%;
-      padding: 5px 7px;
+      padding: 4px 6px;
       background-color: #2e2e3b;
       color: white;
       border: 1px solid var(--border);
       border-radius: 4px;
-      font-size: 0.8rem;
+      font-size: 0.79rem;
     }
     .grid-2 {
       display: grid;
@@ -112,7 +114,7 @@
     }
     label {
       display: block;
-      font-size: 0.71rem;
+      font-size: 0.7rem;
       color: var(--text-muted);
       margin-bottom: 2px;
     }
@@ -126,7 +128,7 @@
     }
     #file-list li {
       padding: 7px 10px;
-      font-size: 0.78rem;
+      font-size: 0.77rem;
       border-bottom: 1px solid var(--border);
       cursor: pointer;
       display: flex;
@@ -136,7 +138,7 @@
     #file-list li:hover { background-color: #2f2f3d; }
     #file-list li.active { background-color: #363649; border-left: 4px solid var(--accent); }
     .badge {
-      font-size: 0.66rem;
+      font-size: 0.65rem;
       padding: 2px 6px;
       border-radius: 10px;
       background: #4a4a5a;
@@ -145,10 +147,12 @@
 
     /* Tool Selector */
     .tool-btn {
+      display: block;
+      width: 100%;
       background: #2e2e3b;
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 7px 5px;
+      padding: 7px 6px;
       border-radius: 4px;
       cursor: pointer;
       text-align: center;
@@ -157,23 +161,24 @@
       line-height: 1.25;
     }
     .tool-btn.active {
-      border-color: var(--accent);
-      background-color: #36364d;
+      border-color: #00d2d3;
+      background-color: #32384d;
       color: white;
       font-weight: bold;
-      box-shadow: inset 0 0 0 1px var(--accent);
+      box-shadow: inset 0 0 0 1px #00d2d3;
     }
     .tool-sub {
       display: block;
       font-size: 0.64rem;
-      color: #a0a0b8;
+      color: #a8a8c0;
       font-weight: normal;
+      margin-top: 2px;
     }
 
     /* Lists */
     .item-list {
       list-style: none;
-      max-height: 155px;
+      height: 135px;
       overflow-y: auto;
       background: #16161d;
       border-radius: 4px;
@@ -181,7 +186,7 @@
     }
     .item-list li {
       padding: 5px 8px;
-      font-size: 0.73rem;
+      font-size: 0.72rem;
       border-bottom: 1px solid #262632;
       display: flex;
       justify-content: space-between;
@@ -196,7 +201,7 @@
       position: absolute;
       bottom: 10px;
       left: 10px;
-      background: rgba(0, 0, 0, 0.82);
+      background: rgba(0, 0, 0, 0.85);
       padding: 5px 10px;
       border-radius: 4px;
       font-size: 0.75rem;
@@ -206,7 +211,7 @@
       position: absolute;
       top: 10px;
       left: 10px;
-      background: rgba(255, 71, 87, 0.9);
+      background: rgba(255, 71, 87, 0.92);
       color: white;
       padding: 6px 12px;
       border-radius: 4px;
@@ -264,21 +269,27 @@
   <!-- 中間：高解析度互動標註畫布 -->
   <div id="main-canvas-container">
     <canvas id="main-canvas"></canvas>
-    <div id="scale-warning-banner">⚠ 尚未標定比例尺！建立固定 mm ROI 前請先畫比例尺線段</div>
-    <div id="info-overlay">縮放: <span id="zoom-level">100%</span> | 滾輪縮放，Space+拖曳平移 | <span id="mode-hint" style="color:#ff4757;">模式：框選病徵 (自動綁定重複/個體/Rank並生成ROI)</span></div>
+    <div id="scale-warning-banner">⚠ 尚未標定比例尺！請先用「📏 畫比例尺線段」校正尺度</div>
+    <div id="info-overlay">縮放: <span id="zoom-level">100%</span> | 滾輪縮放，Space+拖曳平移 | <span id="mode-hint" style="color:#00d2d3;">模式：單擊接種中心生成固定 mm Up_site 方框</span></div>
   </div>
 
   <!-- 右側：試驗欄位、比例尺與病斑標註控制台 -->
   <div id="sidebar-right">
     
-    <!-- 2. 試驗欄位對應 (依檔名抓品系、處理、接種天數) -->
+    <!-- 2. 試驗欄位對應 -->
     <div class="card">
       <div class="section-title">2. 試驗欄位對應 (自動解析檔名)</div>
-      <div class="grid-3">
+      <div class="grid-2" style="margin-bottom: 5px;">
+        <div>
+          <label>廠商 / 蘭園 (Vendor)</label>
+          <input type="text" id="meta-vendor" placeholder="例: Chi_Yui">
+        </div>
         <div>
           <label>品系 (Variety)</label>
-          <input type="text" id="meta-variety" placeholder="例: TWM-F89054">
+          <input type="text" id="meta-variety" placeholder="例: cys185">
         </div>
+      </div>
+      <div class="grid-2">
         <div>
           <label>處理 (Treatment)</label>
           <select id="meta-treatment">
@@ -288,14 +299,14 @@
         </div>
         <div>
           <label>接種天數 (DAI)</label>
-          <input type="text" id="meta-dai" placeholder="例: 2">
+          <input type="text" id="meta-dai" placeholder="例: 5">
         </div>
       </div>
     </div>
 
     <!-- 3. 比例尺標定與固定物理尺寸 ROI 設定 -->
     <div class="card">
-      <div class="section-title">3. 比例尺標定 & 固定物理 ROI 設定</div>
+      <div class="section-title">3. 比例尺標定 & 接種框尺寸 (mm)</div>
       <div class="grid-2" style="margin-bottom: 6px;">
         <div>
           <label>比例尺實長 (mm)</label>
@@ -305,31 +316,27 @@
           </div>
         </div>
         <div>
-          <label>自動 ROI 邊長 (mm)</label>
+          <label>Site 方框邊長 (mm)</label>
           <div style="display:flex; gap:3px; align-items:center;">
             <input type="number" id="roi-mm-input" value="10" oninput="draw()">
             <button class="btn btn-secondary" style="padding:4px 5px; font-size:0.68rem;" onclick="setRoiMm(10)">10</button>
-            <button class="btn btn-secondary" style="padding:4px 5px; font-size:0.68rem;" onclick="setRoiMm(50)">50</button>
+            <button class="btn btn-secondary" style="padding:4px 5px; font-size:0.68rem;" onclick="setRoiMm(30)">30</button>
           </div>
         </div>
       </div>
       <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
         <button class="tool-btn" style="flex:1;" data-class="scale_bar" onclick="setTool('scale_bar')">📏 畫比例尺線段</button>
-        <span style="font-size:0.73rem; color:var(--warning); font-weight:bold;" id="scale-ratio-display">尚未標定比例尺</span>
-      </div>
-      <div style="margin-top:6px; display:flex; align-items:center; gap:6px; font-size:0.73rem; color:#b8b8cc;">
-        <input type="checkbox" id="auto-roi-checkbox" checked style="width:auto;">
-        <label for="auto-roi-checkbox" style="margin:0; cursor:pointer; color:#e4e4eb;">畫完病徵框後，自動以中心生成固定 mm ROI 框</label>
+        <span style="font-size:0.73rem; color:var(--warning); font-weight:bold; white-space:nowrap;" id="scale-ratio-display">尚未標定比例尺</span>
       </div>
     </div>
 
     <!-- 4. 單圖多重複、個體編號與 Rank 設定 -->
     <div class="card">
-      <div class="section-title">4. 標註屬性 (自選重複 / 個體 / Rank)</div>
+      <div class="section-title">4. 標註屬性 (重複 / 個體 / Rank)</div>
       <div class="grid-3" style="margin-bottom: 6px;">
         <div>
           <label>重複 (Repeat)</label>
-          <input type="text" id="attr-repeat" value="1" placeholder="自選重複">
+          <input type="text" id="attr-repeat" value="1" placeholder="例: 1">
         </div>
         <div>
           <label>個體編號 (ID)</label>
@@ -340,24 +347,936 @@
         <div>
           <label>人工 Rank (0–10)</label>
           <select id="rank-select">
-            <option value="0">0 (無病徵)</option>
-            <option value="1">1</option>
-            <option value="2">2</option>
-            <option value="3">3</option>
-            <option value="4">4</option>
-            <option value="5">5</option>
-            <option value="6">6</option>
-            <option value="7">7</option>
-            <option value="8">8</option>
-            <option value="9">9</option>
-            <option value="10">10 (全葉黃化)</option>
+            <option value="0">0 (no_symptom)</option>
+            <option value="1">1 (mild)</option>
+            <option value="2">2 (mild)</option>
+            <option value="3">3 (mild)</option>
+            <option value="4">4 (moderate)</option>
+            <option value="5">5 (moderate)</option>
+            <option value="6">6 (moderate)</option>
+            <option value="7">7 (severe)</option>
+            <option value="8">8 (severe)</option>
+            <option value="9">9 (severe)</option>
+            <option value="10">10 (severe)</option>
           </select>
         </div>
       </div>
       <button class="btn btn-warning" style="width:100%; padding:5px;" onclick="markPlantMissing()">＋ 標記目前 [重複 + 個體] 為「缺株 (Missing)」</button>
     </div>
 
-    <!-- 5. 標註工具 -->
+    <!-- 5. 選擇標註工具 (完整恢復上下接種區固定框 + 病徵範圍框 + 葉片框) -->
     <div class="card">
       <div class="section-title">5. 選擇標註工具</div>
-      <div class="grid-2" style="margin-
+      <div class="grid-2" style="margin-bottom: 6px;">
+        <button class="tool-btn active" data-class="Up_site" onclick="setTool('Up_site')">
+          🟦 Up_site (上接種框)
+          <span class="tool-sub">單擊中心生成固定 mm 框 + Rank</span>
+        </button>
+        <button class="tool-btn" data-class="Down_site" onclick="setTool('Down_site')">
+          🟧 Down_site (下接種框)
+          <span class="tool-sub">單擊中心生成固定 mm 框 + Rank</span>
+        </button>
+        <button class="tool-btn" data-class="UP_symptom" onclick="setTool('UP_symptom')">
+          🔴 UP 病徵實際範圍
+          <span class="tool-sub">拖曳框選病斑 + 計算面積</span>
+        </button>
+        <button class="tool-btn" data-class="DOWN_symptom" onclick="setTool('DOWN_symptom')">
+          🟠 DOWN 病徵實際範圍
+          <span class="tool-sub">拖曳框選病斑 + 計算面積</span>
+        </button>
+      </div>
+      <button class="tool-btn" data-class="leaf" onclick="setTool('leaf')">
+        🟢 整片葉片區域 (Leaf ROI - 拖曳框選)
+      </button>
+    </div>
+
+    <!-- 標註清單 -->
+    <div style="flex-shrink: 0;">
+      <div class="section-title">本張影像標註清單 (可修改屬性 / 刪除)</div>
+      <ul class="item-list" id="annotation-list"></ul>
+    </div>
+
+    <!-- 6. 匯出區 -->
+    <div style="margin-top:auto; display:flex; flex-direction:column; gap:5px; flex-shrink: 0;">
+      <button class="btn" onclick="exportCSV()">6. 匯出 Excel/CSV 總表 (對齊研究管線欄位)</button>
+      <div class="grid-2">
+        <button class="btn btn-secondary" onclick="exportYOLO()">匯出 YOLO (.txt)</button>
+        <button class="btn btn-secondary" onclick="exportJSON()">下載備份 (.json)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 編輯標註屬性視窗 -->
+  <div id="edit-modal">
+    <div class="section-title" style="color:white; margin-bottom:10px;">修改標註屬性</div>
+    <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:12px;">
+      <div>
+        <label>重複 (Repeat)</label>
+        <input type="text" id="edit-repeat">
+      </div>
+      <div>
+        <label>個體編號 (ID)</label>
+        <input type="number" id="edit-plant-id" min="1" max="99">
+      </div>
+      <div id="edit-rank-group">
+        <label>人工 Rank (0–10)</label>
+        <select id="edit-rank">
+          <option value="0">0 (no_symptom)</option>
+          <option value="1">1 (mild)</option>
+          <option value="2">2 (mild)</option>
+          <option value="3">3 (mild)</option>
+          <option value="4">4 (moderate)</option>
+          <option value="5">5 (moderate)</option>
+          <option value="6">6 (moderate)</option>
+          <option value="7">7 (severe)</option>
+          <option value="8">8 (severe)</option>
+          <option value="9">9 (severe)</option>
+          <option value="10">10 (severe)</option>
+        </select>
+      </div>
+    </div>
+    <div class="grid-2">
+      <button class="btn" onclick="saveEditModal()">確認修改</button>
+      <button class="btn btn-secondary" onclick="closeEditModal()">取消</button>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'orchid_annotator_autosave_v7';
+    let fileList = [];
+    let currentFileIndex = -1;
+    let currentImage = new Image();
+    let currentObjectUrl = null;
+    
+    let projectData = {}; 
+    let currentTool = 'Up_site';
+    let globalPxPerMm = null;
+    let highlightedIndex = -1;
+    let editingIndex = -1;
+    let mouseImgX = null, mouseImgY = null;
+
+    const canvas = document.getElementById('main-canvas');
+    const ctx = canvas.getContext('2d');
+    let scale = 1, panX = 0, panY = 0;
+    let isPanning = false, startPanX = 0, startPanY = 0;
+    let isDrawing = false, startX = 0, startY = 0, currentRect = null;
+
+    // 類別定義 (對齊圖三 Up_site 青藍色、Down_site 橘黃色)
+    const CLASS_MAP = {
+      'leaf':         { id: 0, color: '#2ed573', label: 'Leaf' },
+      'Up_site':      { id: 1, color: '#00e5ff', label: 'Up_site' },
+      'Down_site':    { id: 2, color: '#ffa502', label: 'Down_site' },
+      'UP_symptom':   { id: 3, color: '#ff4757', label: 'UP_Symp' },
+      'DOWN_symptom': { id: 4, color: '#ff6b81', label: 'DOWN_Symp' },
+      'scale_bar':    { id: null, color: '#a29bfe', label: 'Scale' }
+    };
+
+    function setRoiMm(val) {
+      document.getElementById('roi-mm-input').value = val;
+      draw();
+    }
+
+    function getRankGroup(rankVal) {
+      const r = Number(rankVal);
+      if (isNaN(r)) return 'NA';
+      if (r === 0) return 'no_symptom';
+      if (r <= 3) return 'mild';
+      if (r <= 6) return 'moderate';
+      return 'severe';
+    }
+
+    function loadFromLocalStorage() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          projectData = JSON.parse(saved);
+          const count = Object.keys(projectData).length;
+          if (count > 0) {
+            document.getElementById('save-indicator').innerText = `● 已從暫存還原 ${count} 張紀錄`;
+          }
+        }
+      } catch (e) { console.warn('無法讀取暫存:', e); }
+    }
+
+    function saveToLocalStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(projectData));
+        const now = new Date().toLocaleTimeString('zh-TW', { hour12: false });
+        document.getElementById('save-indicator').innerText = `● 已自動儲存 (${now})`;
+      } catch (e) {
+        document.getElementById('save-indicator').innerText = '⚠ 本機空間已滿，請下載 JSON';
+        document.getElementById('save-indicator').style.color = '#ffa502';
+      }
+    }
+
+    function clearLocalBackup() {
+      if (confirm('確定要清空瀏覽器內的自動暫存紀錄嗎？（已下載的 CSV/JSON 不會受影響）')) {
+        localStorage.removeItem(STORAGE_KEY);
+        projectData = {};
+        renderFileList();
+        renderAnnotationList();
+        draw();
+        document.getElementById('save-indicator').innerText = '● 暫存已清空';
+      }
+    }
+
+    document.getElementById('json-input').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const imported = JSON.parse(ev.target.result);
+          projectData = { ...projectData, ...imported };
+          saveToLocalStorage();
+          renderFileList();
+          if (currentFileIndex !== -1) loadFile(currentFileIndex);
+          alert(`成功匯入 ${Object.keys(imported).length} 張影像進度！請選擇對應 DAI 資料夾繼續標註。`);
+        } catch (err) { alert('JSON 檔案格式錯誤'); }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    function resizeCanvas() {
+      const container = document.getElementById('main-canvas-container');
+      canvas.width = container.clientWidth;
+      canvas.height = container.clientHeight;
+      draw();
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+    loadFromLocalStorage();
+
+    document.getElementById('folder-input').addEventListener('change', (e) => {
+      const files = Array.from(e.target.files).filter(f => f.type.startsWith('image/'));
+      if (files.length === 0) return;
+
+      if (files.length > 100) {
+        const proceed = confirm(`偵測到 ${files.length} 張影像，一次載入過多照片可能卡頓。\n建議點「取消」並改選單一 DAI 資料夾。確定仍要載入嗎？`);
+        if (!proceed) { e.target.value = ''; return; }
+      }
+
+      fileList = files.map(f => ({
+        file: f,
+        name: f.name,
+        path: f.webkitRelativePath || f.name,
+        parsed: parsePathAndFilename(f.webkitRelativePath || f.name, f.name)
+      }));
+
+      renderFileList();
+      loadFile(0);
+    });
+
+    // 解析檔名如: chi_yui_repeat_1__CHI_cys185_12345_732436.JPG 或 SHU_TWM-F89054_12345.jpg
+    function parsePathAndFilename(fullPath, filename) {
+      const nameWithoutExt = filename.substring(0, filename.lastIndexOf('.')) || filename;
+      
+      // 1. 提取 Repeat
+      let repeatMatch = fullPath.match(/repeat[_-]?(\d+)/i);
+      let repeat = repeatMatch ? repeatMatch[1] : '1';
+
+      // 2. 提取 DAI
+      let daiMatch = fullPath.match(/(\d+)\s*DAI/i);
+      let dai = daiMatch ? daiMatch[1] : '';
+
+      // 3. 偵測 Mock
+      let isMock = /mock/i.test(fullPath);
+      let treatment = isMock ? 'Mock' : 'Inoculated';
+
+      // 4. 提取 Vendor 與 Variety
+      let vendor = '';
+      let variety = '';
+      if (nameWithoutExt.includes('__')) {
+        // 處理 chi_yui_repeat_1__CHI_cys185_12345_732436 格式
+        const [leftPart, rightPart] = nameWithoutExt.split('__');
+        vendor = leftPart.replace(/_?repeat[_-]?\d+/i, '');
+        const rParts = rightPart.split('_');
+        variety = rParts.length >= 2 ? rParts[1] : rParts[0];
+      } else {
+        const parts = nameWithoutExt.split('_');
+        vendor = parts[0] || '';
+        variety = parts.slice(1, parts.length - 1).join('_') || parts[0] || '';
+      }
+
+      // 5. 提取株號 (尋找如 1-5, 6-10, 12345, 67890, 123678)
+      let plants = [];
+      const parts = nameWithoutExt.split('_');
+      // 從後往前找第一個符合株號規則的區段 (排除 6 位數時間戳記如 732436)
+      for (let i = parts.length - 1; i >= 1; i--) {
+        const seg = parts[i];
+        if (seg.includes('-')) {
+          const [start, end] = seg.split('-').map(Number);
+          if (!isNaN(start) && !isNaN(end) && end <= 20) {
+            for (let k = start; k <= end; k++) plants.push(k);
+            break;
+          }
+        } else if (/^[0-9]{1,5}$/.test(seg) && !(parts.length > 3 && i === parts.length - 1 && seg.length >= 5 && !seg.startsWith('1') && !seg.startsWith('6'))) {
+          plants = seg.split('').map(n => n === '0' ? 10 : Number(n));
+          break;
+        }
+      }
+
+      return { vendor, variety, repeat, dai, treatment, plants };
+    }
+
+    ['meta-vendor', 'meta-variety', 'meta-treatment', 'meta-dai'].forEach(id => {
+      document.getElementById(id).addEventListener('input', () => {
+        if (currentFileIndex === -1) return;
+        const fname = fileList[currentFileIndex].name;
+        if (!projectData[fname]) initFileData(fname);
+        projectData[fname].meta = {
+          vendor: document.getElementById('meta-vendor').value,
+          variety: document.getElementById('meta-variety').value,
+          treatment: document.getElementById('meta-treatment').value,
+          dai: document.getElementById('meta-dai').value
+        };
+        saveToLocalStorage();
+      });
+    });
+
+    function initFileData(fname) {
+      const item = fileList.find(f => f.name === fname);
+      projectData[fname] = {
+        items: [],
+        missingPlants: [],
+        imgWidth: 0,
+        imgHeight: 0,
+        pxPerMm: null,
+        meta: {
+          vendor: item ? item.parsed.vendor : '',
+          variety: item ? item.parsed.variety : '',
+          treatment: item ? item.parsed.treatment : 'Inoculated',
+          dai: item ? item.parsed.dai : ''
+        }
+      };
+    }
+
+    function renderFileList() {
+      const ul = document.getElementById('file-list');
+      ul.innerHTML = '';
+      fileList.forEach((item, index) => {
+        const li = document.createElement('li');
+        li.className = index === currentFileIndex ? 'active' : '';
+        const data = projectData[item.name];
+        const hasData = data && (data.items.length > 0 || data.missingPlants.length > 0);
+        li.innerHTML = `
+          <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:170px;">${item.name}</span>
+          <span class="badge ${hasData ? 'badge-done' : ''}">${hasData ? '已紀錄' : '待處理'}</span>
+        `;
+        li.onclick = () => loadFile(index);
+        ul.appendChild(li);
+      });
+    }
+
+    function loadFile(index) {
+      currentFileIndex = index;
+      highlightedIndex = -1;
+      renderFileList();
+      const item = fileList[index];
+      if (!projectData[item.name]) initFileData(item.name);
+      const currentData = projectData[item.name];
+
+      document.getElementById('meta-vendor').value = currentData.meta.vendor || '';
+      document.getElementById('meta-variety').value = currentData.meta.variety || '';
+      document.getElementById('meta-treatment').value = currentData.meta.treatment || 'Inoculated';
+      document.getElementById('meta-dai').value = currentData.meta.dai || '';
+      if (item.parsed.repeat) document.getElementById('attr-repeat').value = item.parsed.repeat;
+
+      const activeRatio = currentData.pxPerMm || globalPxPerMm;
+      updateScaleDisplay(activeRatio);
+
+      const select = document.getElementById('plant-id-select');
+      select.innerHTML = '';
+      const plantSet = new Set([...item.parsed.plants, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+      Array.from(plantSet).sort((a, b) => a - b).forEach(p => {
+        const opt = document.createElement('option');
+        opt.value = p;
+        const inFile = item.parsed.plants.includes(p);
+        opt.textContent = inFile ? `#${p} (本圖株號)` : `#${p}`;
+        select.appendChild(opt);
+      });
+      if (item.parsed.plants.length > 0) select.value = item.parsed.plants[0];
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '16px sans-serif';
+      ctx.fillText('正在讀取高解析度影像，請稍候...', 40, 60);
+
+      if (currentObjectUrl) URL.revokeObjectURL(currentObjectUrl);
+      currentObjectUrl = URL.createObjectURL(item.file);
+      const img = new Image();
+      img.onload = () => {
+        currentImage = img;
+        projectData[item.name].imgWidth = img.width;
+        projectData[item.name].imgHeight = img.height;
+        saveToLocalStorage();
+
+        resetView();
+        renderAnnotationList();
+        draw();
+      };
+      img.onerror = () => alert('圖片讀取失敗，請確認 Google Drive 資料夾已設為「可離線存取」。');
+      img.src = currentObjectUrl;
+    }
+
+    function updateScaleDisplay(ratio) {
+      const el = document.getElementById('scale-ratio-display');
+      const banner = document.getElementById('scale-warning-banner');
+      if (ratio) {
+        el.innerText = `已標定: ${ratio.toFixed(1)} px/mm`;
+        el.style.color = '#2ed573';
+        banner.style.display = 'none';
+      } else {
+        el.innerText = '尚未標定比例尺';
+        el.style.color = '#ff4757';
+        banner.style.display = currentFileIndex !== -1 ? 'block' : 'none';
+      }
+    }
+
+    function getActivePxPerMm() {
+      if (currentFileIndex === -1) return globalPxPerMm;
+      const fname = fileList[currentFileIndex].name;
+      return projectData[fname]?.pxPerMm || globalPxPerMm;
+    }
+
+    function resetView() {
+      scale = Math.min(canvas.width / currentImage.width, canvas.height / currentImage.height) * 0.9;
+      panX = (canvas.width - currentImage.width * scale) / 2;
+      panY = (canvas.height - currentImage.height * scale) / 2;
+      document.getElementById('zoom-level').innerText = `${Math.round(scale * 100)}%`;
+    }
+
+    function markPlantMissing() {
+      if (currentFileIndex === -1) return;
+      const repeatVal = document.getElementById('attr-repeat').value.trim() || '1';
+      const plantId = document.getElementById('plant-id-select').value;
+      if (!plantId) return alert('請選擇個體編號！');
+
+      const fname = fileList[currentFileIndex].name;
+      const missingList = projectData[fname].missingPlants;
+      const exists = missingList.some(m => m.repeat === repeatVal && m.plantId === plantId);
+
+      if (!exists) {
+        missingList.push({ repeat: repeatVal, plantId: plantId });
+        saveToLocalStorage();
+        renderAnnotationList();
+        renderFileList();
+      } else {
+        alert(`警告：重複 R${repeatVal} - 個體 #${plantId} 已經標記為缺株！`);
+      }
+    }
+
+    function formatAreaText(w, h, ratio) {
+      const areaPx = w * h;
+      if (ratio) {
+        const areaMm = areaPx / (ratio * ratio);
+        return `${areaMm.toFixed(2)} mm²`;
+      }
+      return `${Math.round(areaPx)} px²`;
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (!currentImage.src) return;
+
+      ctx.save();
+      ctx.translate(panX, panY);
+      ctx.scale(scale, scale);
+      ctx.drawImage(currentImage, 0, 0);
+
+      const fname = fileList[currentFileIndex]?.name;
+      const items = projectData[fname]?.items || [];
+      const ratio = getActivePxPerMm();
+
+      items.forEach((b, idx) => {
+        if (!CLASS_MAP[b.type]) return;
+        const style = CLASS_MAP[b.type];
+        const isHighlighted = (idx === highlightedIndex);
+        ctx.strokeStyle = isHighlighted ? '#ffffff' : style.color;
+        ctx.fillStyle = style.color;
+        ctx.lineWidth = (isHighlighted ? 4.5 : 3) / scale;
+        
+        if (b.type === 'scale_bar') {
+          ctx.beginPath();
+          ctx.moveTo(b.x1, b.y1);
+          ctx.lineTo(b.x2, b.y2);
+          ctx.stroke();
+          
+          ctx.font = `bold ${13 / scale}px sans-serif`;
+          ctx.fillText(`Scale (${b.mm}mm)`, b.x1, b.y1 - (6 / scale));
+        } else {
+          ctx.strokeRect(b.x, b.y, b.w, b.h);
+          ctx.fillStyle = style.color + (isHighlighted ? '40' : '18');
+          ctx.fillRect(b.x, b.y, b.w, b.h);
+          
+          // 標籤黑底高對比顯示 (比照圖三風格)
+          ctx.font = `bold ${13 / scale}px sans-serif`;
+          let tag = `${style.label}`;
+          if (b.repeat && b.plantId) tag += ` [R${b.repeat}-#${b.plantId}]`;
+          if (b.rank !== null && b.rank !== undefined) tag += ` Rank:${b.rank}`;
+          if (b.type === 'UP_symptom' || b.type === 'DOWN_symptom') {
+            tag += ` (${formatAreaText(b.w, b.h, ratio)})`;
+          } else if (b.type === 'Up_site' || b.type === 'Down_site') {
+            tag += ` (${b.roiMm}mm)`;
+          }
+
+          const textWidth = ctx.measureText(tag).width;
+          const pad = 4 / scale;
+          const labelH = 18 / scale;
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.8)';
+          ctx.fillRect(b.x, b.y - labelH, textWidth + pad * 2, labelH);
+
+          ctx.fillStyle = isHighlighted ? '#ffffff' : style.color;
+          ctx.fillText(tag, b.x + pad, b.y - (4 / scale));
+        }
+      });
+
+      // 繪製正在拖曳中的框線
+      if (isDrawing && currentRect) {
+        ctx.strokeStyle = CLASS_MAP[currentTool].color;
+        ctx.lineWidth = 2.5 / scale;
+        if (currentTool === 'scale_bar') {
+          ctx.beginPath();
+          ctx.moveTo(currentRect.x1, currentRect.y1);
+          ctx.lineTo(currentRect.x2, currentRect.y2);
+          ctx.stroke();
+        } else {
+          ctx.strokeRect(currentRect.x, currentRect.y, currentRect.w, currentRect.h);
+          if (currentTool === 'UP_symptom' || currentTool === 'DOWN_symptom') {
+            ctx.fillStyle = CLASS_MAP[currentTool].color;
+            ctx.font = `bold ${13 / scale}px sans-serif`;
+            ctx.fillText(formatAreaText(currentRect.w, currentRect.h, ratio), currentRect.x, currentRect.y - (5 / scale));
+          }
+        }
+      }
+
+      // 滑鼠跟隨預覽固定尺度 Up_site / Down_site 方框
+      if ((currentTool === 'Up_site' || currentTool === 'Down_site') && mouseImgX !== null && ratio) {
+        const roiMm = parseFloat(document.getElementById('roi-mm-input').value) || 10;
+        const sidePx = roiMm * ratio;
+        const half = sidePx / 2;
+
+        ctx.strokeStyle = CLASS_MAP[currentTool].color;
+        ctx.lineWidth = 2 / scale;
+        ctx.setLineDash([5 / scale, 5 / scale]);
+        ctx.strokeRect(mouseImgX - half, mouseImgY - half, sidePx, sidePx);
+        ctx.setLineDash([]);
+      }
+
+      ctx.restore();
+    }
+
+    canvas.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const zoomFactor = e.deltaY < 0 ? 1.12 : 0.88;
+      const mouseX = e.clientX - canvas.offsetLeft;
+      const mouseY = e.clientY - canvas.offsetTop;
+      panX = mouseX - (mouseX - panX) * zoomFactor;
+      panY = mouseY - (mouseY - panY) * zoomFactor;
+      scale *= zoomFactor;
+      document.getElementById('zoom-level').innerText = `${Math.round(scale * 100)}%`;
+      draw();
+    });
+
+    window.addEventListener('keydown', (e) => { if (e.code === 'Space') isPanning = true; });
+    window.addEventListener('keyup', (e) => { if (e.code === 'Space') isPanning = false; });
+
+    function checkDuplicateAndConfirm(fname, type, repeatVal, plantId) {
+      if (type === 'scale_bar' || type === 'leaf') return true;
+      const existingIdx = projectData[fname].items.findIndex(
+        it => it.type === type && it.repeat === repeatVal && it.plantId === plantId
+      );
+      if (existingIdx !== -1) {
+        const overwrite = confirm(
+          `⚠ 重複標註警告：\n重複 R${repeatVal} - 個體 #${plantId} 已經有「${CLASS_MAP[type].label}」紀錄！\n\n按「確定」將覆蓋舊紀錄；按「取消」則保留兩筆。`
+        );
+        if (overwrite) {
+          projectData[fname].items.splice(existingIdx, 1);
+        }
+      }
+      return true;
+    }
+
+    canvas.addEventListener('mousedown', (e) => {
+      if (e.button === 1 || isPanning) {
+        isPanning = true;
+        startPanX = e.clientX - panX;
+        startPanY = e.clientY - panY;
+        return;
+      }
+      if (currentFileIndex === -1) return;
+
+      const rect = canvas.getBoundingClientRect();
+      const clickX = (e.clientX - rect.left - panX) / scale;
+      const clickY = (e.clientY - rect.top - panY) / scale;
+
+      // Up_site / Down_site 模式：單擊中心生成固定物理尺度方框
+      if (currentTool === 'Up_site' || currentTool === 'Down_site') {
+        const ratio = getActivePxPerMm();
+        if (!ratio) {
+          alert('⚠ 尚未標定比例尺！\n請先點擊「📏 畫比例尺線段」校正尺度後，再放置 Up_site / Down_site 方框。');
+          return;
+        }
+        const roiMm = parseFloat(document.getElementById('roi-mm-input').value) || 10;
+        const sidePx = roiMm * ratio;
+        const repeatVal = document.getElementById('attr-repeat').value.trim() || '1';
+        const plantId = document.getElementById('plant-id-select').value;
+        const rankVal = document.getElementById('rank-select').value;
+        const fname = fileList[currentFileIndex].name;
+
+        checkDuplicateAndConfirm(fname, currentTool, repeatVal, plantId);
+
+        projectData[fname].items.push({
+          type: currentTool,
+          repeat: repeatVal,
+          plantId: plantId,
+          rank: rankVal,
+          roiMm: roiMm,
+          x: Math.max(0, clickX - sidePx / 2),
+          y: Math.max(0, clickY - sidePx / 2),
+          w: sidePx,
+          h: sidePx
+        });
+
+        saveToLocalStorage();
+        renderAnnotationList();
+        renderFileList();
+        draw();
+        return;
+      }
+
+      startX = clickX;
+      startY = clickY;
+      isDrawing = true;
+    });
+
+    canvas.addEventListener('mousemove', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      mouseImgX = (e.clientX - rect.left - panX) / scale;
+      mouseImgY = (e.clientY - rect.top - panY) / scale;
+
+      if (isPanning && e.buttons) {
+        panX = e.clientX - startPanX;
+        panY = e.clientY - startPanY;
+        draw();
+        return;
+      }
+
+      if (isDrawing) {
+        if (currentTool === 'scale_bar') {
+          currentRect = { x1: startX, y1: startY, x2: mouseImgX, y2: mouseImgY };
+        } else {
+          currentRect = {
+            x: Math.min(startX, mouseImgX),
+            y: Math.min(startY, mouseImgY),
+            w: Math.abs(mouseImgX - startX),
+            h: Math.abs(mouseImgY - startY)
+          };
+        }
+      }
+      draw();
+    });
+
+    canvas.addEventListener('mouseleave', () => {
+      mouseImgX = null;
+      mouseImgY = null;
+      draw();
+    });
+
+    canvas.addEventListener('mouseup', () => {
+      if (isDrawing && currentRect) {
+        const isValid = currentTool === 'scale_bar' 
+          ? Math.hypot(currentRect.x2 - currentRect.x1, currentRect.y2 - currentRect.y1) > 5
+          : (currentRect.w > 4 && currentRect.h > 4);
+
+        if (isValid) {
+          const repeatVal = document.getElementById('attr-repeat').value.trim() || '1';
+          const plantId = document.getElementById('plant-id-select').value;
+          const rankVal = document.getElementById('rank-select').value;
+          const mmVal = parseFloat(document.getElementById('scale-mm-input').value) || 10;
+          const fname = fileList[currentFileIndex].name;
+
+          checkDuplicateAndConfirm(fname, currentTool, repeatVal, plantId);
+
+          const newItem = {
+            type: currentTool,
+            repeat: currentTool === 'scale_bar' ? null : repeatVal,
+            plantId: currentTool === 'scale_bar' ? null : plantId,
+            rank: (currentTool === 'UP_symptom' || currentTool === 'DOWN_symptom') ? rankVal : null,
+            mm: currentTool === 'scale_bar' ? mmVal : null,
+            ...currentRect
+          };
+
+          projectData[fname].items.push(newItem);
+
+          if (currentTool === 'scale_bar') {
+            const pxLength = Math.hypot(newItem.x2 - newItem.x1, newItem.y2 - newItem.y1);
+            const ratio = pxLength / mmVal;
+            projectData[fname].pxPerMm = ratio;
+            globalPxPerMm = ratio;
+            updateScaleDisplay(ratio);
+          }
+
+          saveToLocalStorage();
+          renderAnnotationList();
+          renderFileList();
+        }
+      }
+      isDrawing = false;
+      currentRect = null;
+      draw();
+    });
+
+    function setTool(tool) {
+      currentTool = tool;
+      document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
+      document.querySelector(`[data-class="${tool}"]`).classList.add('active');
+
+      const hintEl = document.getElementById('mode-hint');
+      if (tool === 'scale_bar') {
+        hintEl.innerText = '模式：沿著比例尺兩端拖曳畫直線進行尺度校正';
+        hintEl.style.color = '#a29bfe';
+      } else if (tool === 'Up_site' || tool === 'Down_site') {
+        hintEl.innerText = `模式：單擊接種中心生成固定 mm ${tool} 方框 + Rank`;
+        hintEl.style.color = '#00e5ff';
+      } else if (tool === 'UP_symptom' || tool === 'DOWN_symptom') {
+        hintEl.innerText = '模式：按住左鍵拖曳框選病徵實際範圍';
+        hintEl.style.color = '#ff4757';
+      } else {
+        hintEl.innerText = '模式：按住左鍵拖曳框選整片葉片';
+        hintEl.style.color = '#2ed573';
+      }
+      draw();
+    }
+
+    function renderAnnotationList() {
+      const ul = document.getElementById('annotation-list');
+      ul.innerHTML = '';
+      const fname = fileList[currentFileIndex]?.name;
+      if (!fname || !projectData[fname]) return;
+      const ratio = getActivePxPerMm();
+
+      projectData[fname].missingPlants.forEach((m, idx) => {
+        const li = document.createElement('li');
+        li.style.color = '#ffa502';
+        li.innerHTML = `
+          <span>[缺株 Missing] R${m.repeat} - 個體 #${m.plantId}</span>
+          <button class="btn btn-danger" style="padding:2px 6px; font-size:0.65rem;" onclick="removeMissing(${idx})">刪除</button>
+        `;
+        ul.appendChild(li);
+      });
+
+      projectData[fname].items.forEach((b, idx) => {
+        if (!CLASS_MAP[b.type]) return;
+        const li = document.createElement('li');
+        if (idx === highlightedIndex) li.style.backgroundColor = '#2e2e42';
+
+        let desc = `<b>${CLASS_MAP[b.type].label}</b>`;
+        if (b.repeat && b.plantId) desc += ` [R${b.repeat}-#${b.plantId}]`;
+
+        if (b.type === 'Up_site' || b.type === 'Down_site') {
+          desc += ` | Rank:<b>${b.rank}</b> (${b.roiMm}mm)`;
+        } else if (b.type === 'UP_symptom' || b.type === 'DOWN_symptom') {
+          const areaStr = formatAreaText(b.w, b.h, ratio);
+          desc += ` | Rank:<b>${b.rank}</b> | <span style="color:#2ed573;">${areaStr}</span>`;
+        } else if (b.type === 'scale_bar') {
+          desc += ` [${b.mm}mm]`;
+        }
+
+        const canEdit = (b.type !== 'scale_bar');
+        li.innerHTML = `
+          <span onclick="highlightItem(${idx})" style="flex:1;">${desc}</span>
+          <div style="display:flex; gap:3px;">
+            ${canEdit ? `<button class="btn btn-edit" style="padding:2px 5px; font-size:0.64rem;" onclick="openEditModal(${idx})">修改</button>` : ''}
+            <button class="btn btn-danger" style="padding:2px 5px; font-size:0.64rem;" onclick="deleteItem(${idx})">刪除</button>
+          </div>
+        `;
+        ul.appendChild(li);
+      });
+    }
+
+    function highlightItem(idx) {
+      highlightedIndex = (highlightedIndex === idx) ? -1 : idx;
+      renderAnnotationList();
+      draw();
+    }
+
+    function openEditModal(idx) {
+      const fname = fileList[currentFileIndex].name;
+      const item = projectData[fname].items[idx];
+      if (!item) return;
+
+      editingIndex = idx;
+      document.getElementById('edit-repeat').value = item.repeat || '1';
+      document.getElementById('edit-plant-id').value = item.plantId || '1';
+      
+      const rankGroup = document.getElementById('edit-rank-group');
+      if (item.rank !== null && item.rank !== undefined) {
+        rankGroup.style.display = 'block';
+        document.getElementById('edit-rank').value = item.rank || '0';
+      } else {
+        rankGroup.style.display = 'none';
+      }
+
+      document.getElementById('edit-modal').style.display = 'block';
+    }
+
+    function closeEditModal() {
+      document.getElementById('edit-modal').style.display = 'none';
+      editingIndex = -1;
+    }
+
+    function saveEditModal() {
+      if (editingIndex === -1 || currentFileIndex === -1) return;
+      const fname = fileList[currentFileIndex].name;
+      const item = projectData[fname].items[editingIndex];
+
+      item.repeat = document.getElementById('edit-repeat').value.trim() || '1';
+      item.plantId = document.getElementById('edit-plant-id').value.trim() || '1';
+      if (item.rank !== null && item.rank !== undefined) {
+        item.rank = document.getElementById('edit-rank').value;
+      }
+
+      saveToLocalStorage();
+      closeEditModal();
+      renderAnnotationList();
+      draw();
+    }
+
+    function removeMissing(idx) {
+      const fname = fileList[currentFileIndex].name;
+      projectData[fname].missingPlants.splice(idx, 1);
+      saveToLocalStorage();
+      renderAnnotationList();
+      renderFileList();
+    }
+
+    function deleteItem(idx) {
+      const fname = fileList[currentFileIndex].name;
+      projectData[fname].items.splice(idx, 1);
+      if (highlightedIndex === idx) highlightedIndex = -1;
+      saveToLocalStorage();
+      renderAnnotationList();
+      renderFileList();
+      draw();
+    }
+
+    function exportYOLO() {
+      const allFilenames = Object.keys(projectData);
+      if (allFilenames.length === 0) return alert('尚無資料可匯出');
+      let exportedCount = 0;
+
+      allFilenames.forEach(fname => {
+        const data = projectData[fname];
+        if (!data || data.items.length === 0 || !data.imgWidth || !data.imgHeight) return;
+
+        let txtLines = [];
+        data.items.forEach(b => {
+          const classId = CLASS_MAP[b.type]?.id;
+          if (classId === null || classId === undefined) return;
+          const xCenter = (b.x + b.w / 2) / data.imgWidth;
+          const yCenter = (b.y + b.h / 2) / data.imgHeight;
+          const wNorm = b.w / data.imgWidth;
+          const hNorm = b.h / data.imgHeight;
+          txtLines.push(`${classId} ${xCenter.toFixed(6)} ${yCenter.toFixed(6)} ${wNorm.toFixed(6)} ${hNorm.toFixed(6)}`);
+        });
+
+        if (txtLines.length > 0) {
+          const txtFileName = fname.substring(0, fname.lastIndexOf('.')) + '.txt';
+          downloadFile(txtFileName, txtLines.join('\n'));
+          exportedCount++;
+        }
+      });
+
+      if (exportedCount > 0) {
+        downloadFile('classes.txt', 'leaf\nUp_site\nDown_site\nUP_symptom\nDOWN_symptom');
+      } else {
+        alert('尚未繪製任何 YOLO 方框標註');
+      }
+    }
+
+    // 對齊圖二 Excel 研究管線結構之 CSV 匯出
+    function exportCSV() {
+      const headers = [
+        'vendor', 'Variety', 'Treatment', 'Repeat', 'Individual', 'Side', 'DAI', 
+        'Rank', 'rank_group', 'Status', 'scale_status', 'px_per_mm', 
+        'site_box_size_mm', 'site_box_size_px', 'Symptom_Area_mm2', 
+        'ROI_Box_px', 'original_filename'
+      ];
+      let csvRows = [headers.join(',')];
+
+      Object.keys(projectData).forEach(fname => {
+        const data = projectData[fname];
+        if (!data) return;
+        const m = data.meta;
+        const ratio = data.pxPerMm || globalPxPerMm;
+        const scaleStatus = ratio ? 'ok' : 'uncalibrated';
+        const ratioStr = ratio ? ratio.toFixed(4) : 'NA';
+
+        // 1. 缺株紀錄
+        data.missingPlants.forEach(miss => {
+          ['Up', 'Down'].forEach(side => {
+            csvRows.push([
+              m.vendor, m.variety, m.treatment, miss.repeat, miss.plantId, side, m.dai,
+              'NA', 'NA', 'Missing', scaleStatus, ratioStr,
+              'NA', 'NA', 'NA', 'NA', fname
+            ].join(','));
+          });
+        });
+
+        // 2. 收集本張圖內所有的 (Repeat + Individual) 組合
+        const keys = new Set();
+        data.items.forEach(b => {
+          if (b.repeat && b.plantId && b.type !== 'leaf') {
+            keys.add(`${b.repeat}|||${b.plantId}`);
+          }
+        });
+
+        keys.forEach(key => {
+          const [rep, pid] = key.split('|||');
+          ['Up', 'Down'].forEach(side => {
+            const siteType = side === 'Up' ? 'Up_site' : 'Down_site';
+            const sympType = side === 'Up' ? 'UP_symptom' : 'DOWN_symptom';
+
+            const siteBox = data.items.find(b => b.repeat === rep && b.plantId === pid && b.type === siteType);
+            const sympBox = data.items.find(b => b.repeat === rep && b.plantId === pid && b.type === sympType);
+
+            if (siteBox || sympBox) {
+              const rank = siteBox ? siteBox.rank : (sympBox ? sympBox.rank : 'NA');
+              const rGroup = getRankGroup(rank);
+              const boxMm = siteBox ? siteBox.roiMm : 'NA';
+              const boxPx = siteBox ? siteBox.w.toFixed(3) : 'NA';
+              const sympMm = (sympBox && ratio) ? ((sympBox.w * sympBox.h) / (ratio * ratio)).toFixed(2) : 'NA';
+              const targetBox = siteBox || sympBox;
+              const roiStr = `${Math.round(targetBox.x)}_${Math.round(targetBox.y)}_${Math.round(targetBox.w)}x${Math.round(targetBox.h)}`;
+
+              csvRows.push([
+                m.vendor, m.variety, m.treatment, rep, pid, side, m.dai,
+                rank, rGroup, 'Present', scaleStatus, ratioStr,
+                boxMm, boxPx, sympMm, roiStr, fname
+              ].join(','));
+            }
+          });
+        });
+      });
+
+      downloadFile('orchid_phenotype_annotations.csv', csvRows.join('\n'));
+    }
+
+    function exportJSON() {
+      downloadFile('orchid_annotation_backup.json', JSON.stringify(projectData, null, 2));
+    }
+
+    function downloadFile(filename, text) {
+      const element = document.createElement('a');
+      element.setAttribute('href', 'data:text/plain;charset=utf-8,' + encodeURIComponent(text));
+      element.setAttribute('download', filename);
+      element.style.display = 'none';
+      document.body.appendChild(element);
+      element.click();
+      document.body.removeChild(element);
+    }
+  </script>
+</body>
+</html>

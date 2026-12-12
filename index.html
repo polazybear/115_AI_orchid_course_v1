@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>蝴蝶蘭黃葉病離葉接種影像標註與表現型系統 (Research Edition v11)</title>
+  <title>蝴蝶蘭黃葉病離葉接種影像標註與表現型系統 (Research Edition v12)</title>
   <style>
     :root {
       --bg-dark: #18181f;
@@ -45,7 +45,7 @@
       cursor: crosshair;
     }
     #sidebar-right {
-      width: 405px;
+      width: 410px;
       background-color: var(--bg-panel);
       border-left: 1px solid var(--border);
       display: flex;
@@ -199,10 +199,26 @@
       margin-top: 2px;
     }
 
+    /* Quick size buttons */
+    .size-chip {
+      background: #2e2e3b;
+      border: 1px solid var(--border);
+      color: #e4e4eb;
+      padding: 3px 6px;
+      border-radius: 3px;
+      font-size: 0.68rem;
+      cursor: pointer;
+    }
+    .size-chip:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: white;
+    }
+
     /* Lists */
     .item-list {
       list-style: none;
-      height: 135px;
+      height: 130px;
       overflow-y: auto;
       background: #16161d;
       border-radius: 4px;
@@ -235,11 +251,11 @@
       position: absolute;
       top: 10px;
       left: 10px;
-      background: rgba(255, 71, 87, 0.92);
+      background: rgba(255, 71, 87, 0.94);
       color: white;
-      padding: 6px 12px;
+      padding: 7px 13px;
       border-radius: 4px;
-      font-size: 0.78rem;
+      font-size: 0.8rem;
       font-weight: bold;
       pointer-events: none;
       display: none;
@@ -293,8 +309,8 @@
   <!-- 中間：高解析度互動標註畫布 -->
   <div id="main-canvas-container">
     <canvas id="main-canvas"></canvas>
-    <div id="scale-warning-banner">⚠ 尚未標定比例尺！若需計算真實面積 (mm²)，請先畫比例尺線段（目前將使用預設 px 生成框）</div>
-    <div id="info-overlay">縮放: <span id="zoom-level">100%</span> | 滾輪縮放，Space+拖曳平移 | <span id="mode-hint" style="color:#ff4757;">模式：單擊病斑中心生成預設方框，拖曳白點微調大小</span></div>
+    <div id="scale-warning-banner">⚠ 尚未標定比例尺！請先點擊右側「📏 畫比例尺線段」完成尺度校正後，再點選病徵生成方框</div>
+    <div id="info-overlay">縮放: <span id="zoom-level">100%</span> | 滾輪縮放，Space+拖曳平移 | <span id="mode-hint" style="color:#ff4757;">模式：畫完比例尺後，單擊病徵中心生成固定邊長方框（Shift+滾輪或拖曳角落可調邊長）</span></div>
   </div>
 
   <!-- 右側：試驗欄位、比例尺與病斑標註控制台 -->
@@ -333,29 +349,37 @@
       </div>
     </div>
 
-    <!-- 3. 比例尺標定與預設病徵框尺寸 -->
-    <div class="card">
-      <div class="section-title">3. 比例尺標定 & 預設病徵框邊長</div>
+    <!-- 3. 比例尺標定與方框邊長調整 -->
+    <div class="card" id="scale-and-size-card">
+      <div class="section-title">
+        <span>3. 比例尺標定 & 方框邊長 (mm)</span>
+        <span style="font-size:0.71rem; color:var(--warning);" id="scale-ratio-display">尚未標定比例尺</span>
+      </div>
       <div class="grid-2" style="margin-bottom: 6px;">
         <div>
           <label>比例尺實長 (mm)</label>
           <div style="display:flex; gap:4px; align-items:center;">
-            <input type="number" id="scale-mm-input" value="10">
-            <span style="font-size:0.75rem;">mm</span>
+            <input type="number" id="scale-mm-input" value="10" step="1">
+            <button class="tool-btn" style="padding:4px 6px; white-space:nowrap;" data-class="scale_bar" onclick="setTool('scale_bar')">📏 畫比例尺</button>
           </div>
         </div>
         <div>
-          <label>預設病徵框邊長 (mm)</label>
-          <div style="display:flex; gap:3px; align-items:center;">
-            <input type="number" id="default-box-mm" value="10" oninput="draw()">
-            <button class="btn btn-secondary" style="padding:4px 5px; font-size:0.68rem;" onclick="setDefaultBoxMm(8)">8</button>
-            <button class="btn btn-secondary" style="padding:4px 5px; font-size:0.68rem;" onclick="setDefaultBoxMm(15)">15</button>
+          <label id="box-size-label" style="color:#00d2d3; font-weight:bold;">預設生成邊長 (mm)</label>
+          <div style="display:flex; gap:4px; align-items:center;">
+            <input type="number" id="box-side-mm" value="10" step="0.5" min="1" oninput="onBoxSideInputChanged()">
+            <span style="font-size:0.72rem;">mm</span>
           </div>
         </div>
       </div>
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-        <button class="tool-btn" style="flex:1;" data-class="scale_bar" onclick="setTool('scale_bar')">📏 畫比例尺線段</button>
-        <span style="font-size:0.73rem; color:var(--warning); font-weight:bold; white-space:nowrap;" id="scale-ratio-display">尚未標定比例尺</span>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:4px;">
+        <span style="font-size:0.68rem; color:var(--text-muted);">快速設定邊長：</span>
+        <div style="display:flex; gap:3px;">
+          <button class="size-chip" onclick="applyQuickSideMm(5)">5mm</button>
+          <button class="size-chip" onclick="applyQuickSideMm(10)">10mm</button>
+          <button class="size-chip" onclick="applyQuickSideMm(15)">15mm</button>
+          <button class="size-chip" onclick="applyQuickSideMm(20)">20mm</button>
+          <button class="size-chip" onclick="applyQuickSideMm(30)">30mm</button>
+        </div>
       </div>
     </div>
 
@@ -395,15 +419,15 @@
 
     <!-- 5. 選擇標註工具 -->
     <div class="card">
-      <div class="section-title">5. 選擇標註工具 (單擊生成 + 拖曳白點調整)</div>
+      <div class="section-title">5. 選擇標註工具 (單擊生成固定框，可調邊長)</div>
       <div class="grid-2" style="margin-bottom: 6px;">
         <button class="tool-btn active" data-class="UP_symptom" onclick="setTool('UP_symptom')">
           🔴 UP 病徵實際範圍
-          <span class="tool-sub">單擊生成固定框 + 拖曳白點縮放</span>
+          <span class="tool-sub">單擊中心生成固定框 (可調邊長)</span>
         </button>
         <button class="tool-btn" data-class="DOWN_symptom" onclick="setTool('DOWN_symptom')">
           🟠 DOWN 病徵實際範圍
-          <span class="tool-sub">單擊生成固定框 + 拖曳白點縮放</span>
+          <span class="tool-sub">單擊中心生成固定框 (可調邊長)</span>
         </button>
       </div>
       <button class="tool-btn" data-class="leaf" onclick="setTool('leaf')">
@@ -413,13 +437,13 @@
 
     <!-- 標註清單 -->
     <div style="flex-shrink: 0;">
-      <div class="section-title">本張影像標註清單 (點選可高亮並調整大小)</div>
+      <div class="section-title">本張影像標註清單 (點選後可調整邊長/屬性)</div>
       <ul class="item-list" id="annotation-list"></ul>
     </div>
 
     <!-- 6. 匯出區 -->
     <div style="margin-top:auto; display:flex; flex-direction:column; gap:5px; flex-shrink: 0;">
-      <button class="btn" onclick="exportCSV()">6. 匯出 Excel/CSV 總表 (含 Rank 與病斑面積)</button>
+      <button class="btn" onclick="exportCSV()">6. 匯出 Excel/CSV 總表 (含邊長、面積與 Rank)</button>
       <div class="grid-2">
         <button class="btn btn-secondary" onclick="exportYOLO()">匯出 YOLO (.txt)</button>
         <button class="btn btn-secondary" onclick="exportJSON()">下載備份 (.json)</button>
@@ -467,7 +491,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'orchid_annotator_autosave_v11';
+    const STORAGE_KEY = 'orchid_annotator_autosave_v12';
     let fileList = [];
     let currentFileIndex = -1;
     let currentImage = new Image();
@@ -479,6 +503,7 @@
     let selectedIndex = -1;
     let editingIndex = -1;
     let mouseImgX = null, mouseImgY = null;
+    let defaultBoxSideMm = 10; // 記住使用者設定的預設生成邊長(mm)
 
     const canvas = document.getElementById('main-canvas');
     const ctx = canvas.getContext('2d');
@@ -487,7 +512,7 @@
 
     // 繪製與調整狀態機: 'none' | 'drawing' | 'resizing' | 'moving'
     let interactionMode = 'none';
-    let activeHandle = null; // 'nw','n','ne','e','se','s','sw','w'
+    let activeHandle = null;
     let dragStartImgX = 0, dragStartImgY = 0;
     let initialBoxSnapshot = null;
     let currentRect = null;
@@ -499,15 +524,60 @@
       'scale_bar':    { id: null, color: '#a29bfe', label: 'Scale' }
     };
 
-    function setDefaultBoxMm(val) {
-      document.getElementById('default-box-mm').value = val;
-      draw();
+    // 同步右側「方框邊長 (mm)」欄位狀態（未選取框時為預設生成邊長；選取框時即時調整該框邊長）
+    function syncBoxSideUI() {
+      const labelEl = document.getElementById('box-size-label');
+      const inputEl = document.getElementById('box-side-mm');
+      const ratio = getActivePxPerMm();
+      const fname = fileList[currentFileIndex]?.name;
+      const items = projectData[fname]?.items || [];
+
+      if (selectedIndex !== -1 && items[selectedIndex] && (items[selectedIndex].type === 'UP_symptom' || items[selectedIndex].type === 'DOWN_symptom')) {
+        const box = items[selectedIndex];
+        labelEl.innerText = '目前選取框邊長 (mm)';
+        labelEl.style.color = '#ffa502';
+        if (ratio) {
+          inputEl.value = (box.w / ratio).toFixed(1);
+        }
+      } else {
+        labelEl.innerText = '預設生成邊長 (mm)';
+        labelEl.style.color = '#00d2d3';
+        inputEl.value = defaultBoxSideMm;
+      }
     }
 
-    function getDefaultBoxSidePx() {
-      const mm = parseFloat(document.getElementById('default-box-mm').value) || 10;
+    function applyQuickSideMm(mmVal) {
+      document.getElementById('box-side-mm').value = mmVal;
+      onBoxSideInputChanged();
+    }
+
+    function onBoxSideInputChanged() {
+      const val = parseFloat(document.getElementById('box-side-mm').value);
+      if (isNaN(val) || val <= 0) return;
+
       const ratio = getActivePxPerMm();
-      return ratio ? (mm * ratio) : (mm * 10); // 若未標定比例尺，預設 1mm = 10px (即 100px)
+      const fname = fileList[currentFileIndex]?.name;
+      const items = projectData[fname]?.items || [];
+
+      // 若目前有選取病徵框，直接以中心點為基準調整該方框的邊長
+      if (selectedIndex !== -1 && items[selectedIndex] && (items[selectedIndex].type === 'UP_symptom' || items[selectedIndex].type === 'DOWN_symptom')) {
+        if (!ratio) return;
+        const box = items[selectedIndex];
+        const cx = box.x + box.w / 2;
+        const cy = box.y + box.h / 2;
+        const newSidePx = val * ratio;
+        box.w = newSidePx;
+        box.h = newSidePx;
+        box.x = Math.max(0, cx - newSidePx / 2);
+        box.y = Math.max(0, cy - newSidePx / 2);
+        saveToLocalStorage();
+        renderAnnotationList();
+        draw();
+      } else {
+        // 否則更新「下一顆點擊要生成的固定邊長」
+        defaultBoxSideMm = val;
+        draw();
+      }
     }
 
     function getRankGroup(rankVal) {
@@ -548,6 +618,7 @@
         localStorage.removeItem(STORAGE_KEY);
         projectData = {};
         selectedIndex = -1;
+        syncBoxSideUI();
         renderFileList();
         renderAnnotationList();
         draw();
@@ -736,6 +807,7 @@
     function loadFile(index) {
       currentFileIndex = index;
       selectedIndex = -1;
+      syncBoxSideUI();
       renderFileList();
       const item = fileList[index];
       if (!projectData[item.name]) initFileData(item.name);
@@ -816,7 +888,7 @@
         banner.style.display = 'none';
       } else {
         el.innerText = '尚未標定比例尺';
-        el.style.color = '#ffa502';
+        el.style.color = '#ff4757';
         banner.style.display = currentFileIndex !== -1 ? 'block' : 'none';
       }
     }
@@ -855,16 +927,13 @@
       }
     }
 
-    function formatAreaText(w, h, ratio) {
-      const areaPx = w * h;
-      if (ratio) {
-        const areaMm = areaPx / (ratio * ratio);
-        return `${areaMm.toFixed(2)} mm²`;
-      }
-      return `${Math.round(areaPx)} px²`;
+    function formatBoxMetrics(w, h, ratio) {
+      if (!ratio) return `${Math.round(w)}×${Math.round(h)} px`;
+      const sideMm = (w / ratio).toFixed(1);
+      const areaMm = ((w * h) / (ratio * ratio)).toFixed(1);
+      return `${sideMm}mm (${areaMm}mm²)`;
     }
 
-    // 取得矩形的 8 個控制點座標 (原圖座標系)
     function getHandles(b) {
       const mx = b.x + b.w / 2;
       const my = b.y + b.h / 2;
@@ -880,13 +949,11 @@
       };
     }
 
-    // 偵測滑鼠是否命中某個方框的控制點或框體本身
     function hitTestBox(imgX, imgY) {
       const fname = fileList[currentFileIndex]?.name;
       const items = projectData[fname]?.items || [];
-      const hitRadius = 9 / scale; // 螢幕上 9px 感應半徑
+      const hitRadius = 9 / scale;
 
-      // 1. 優先檢查當前已選取方框的 8 個控制點
       if (selectedIndex !== -1 && items[selectedIndex] && items[selectedIndex].type !== 'scale_bar') {
         const handles = getHandles(items[selectedIndex]);
         for (const [key, pt] of Object.entries(handles)) {
@@ -896,7 +963,6 @@
         }
       }
 
-      // 2. 由上往下檢查是否點擊在某個已存在的方框內部 (不包含 leaf 除非目前工具是 leaf)
       for (let i = items.length - 1; i >= 0; i--) {
         const b = items[i];
         if (b.type === 'scale_bar') continue;
@@ -950,7 +1016,7 @@
           if (b.repeat && b.plantId) tag += ` [R${b.repeat}-#${b.plantId}]`;
           if (b.rank !== null && b.rank !== undefined) tag += ` Rank:${b.rank}`;
           if (b.type === 'UP_symptom' || b.type === 'DOWN_symptom') {
-            tag += ` (${formatAreaText(b.w, b.h, ratio)})`;
+            tag += ` [${formatBoxMetrics(b.w, b.h, ratio)}]`;
           }
 
           const textWidth = ctx.measureText(tag).width;
@@ -962,7 +1028,6 @@
           ctx.fillStyle = isSelected ? '#ffffff' : style.color;
           ctx.fillText(tag, b.x + pad, b.y - (4 / scale));
 
-          // 繪製選取狀態下的 8 個白色調整控制點
           if (isSelected) {
             const handles = getHandles(b);
             const hSize = 8 / scale;
@@ -977,7 +1042,6 @@
         }
       });
 
-      // 繪製拖曳新建框 (scale_bar 或 leaf)
       if (interactionMode === 'drawing' && currentRect) {
         ctx.strokeStyle = CLASS_MAP[currentTool].color;
         ctx.lineWidth = 2.5 / scale;
@@ -991,11 +1055,11 @@
         }
       }
 
-      // 滑鼠跟隨預覽框 (當在空白處準備單擊生成 UP_symptom / DOWN_symptom 時)
-      if ((currentTool === 'UP_symptom' || currentTool === 'DOWN_symptom') && mouseImgX !== null && interactionMode === 'none') {
+      // 滑鼠跟隨預覽框：只有標定比例尺後，準備單擊生成固定邊長方框時才顯示
+      if ((currentTool === 'UP_symptom' || currentTool === 'DOWN_symptom') && mouseImgX !== null && interactionMode === 'none' && ratio) {
         const hit = hitTestBox(mouseImgX, mouseImgY);
         if (!hit) {
-          const sidePx = getDefaultBoxSidePx();
+          const sidePx = defaultBoxSideMm * ratio;
           const half = sidePx / 2;
           ctx.strokeStyle = CLASS_MAP[currentTool].color;
           ctx.lineWidth = 2 / scale;
@@ -1010,6 +1074,29 @@
 
     canvas.addEventListener('wheel', (e) => {
       e.preventDefault();
+      const fname = fileList[currentFileIndex]?.name;
+      const items = projectData[fname]?.items || [];
+
+      // 按住 Shift + 滾動滾輪：等比例調整目前選取方框的邊長
+      if (e.shiftKey && selectedIndex !== -1 && items[selectedIndex] && (items[selectedIndex].type === 'UP_symptom' || items[selectedIndex].type === 'DOWN_symptom')) {
+        const ratio = getActivePxPerMm();
+        const box = items[selectedIndex];
+        const stepPx = ratio ? (0.5 * ratio) : 5; // 每次滾動增減 0.5 mm
+        const delta = e.deltaY < 0 ? stepPx : -stepPx;
+        const newSide = Math.max(10, box.w + delta);
+        const cx = box.x + box.w / 2;
+        const cy = box.y + box.h / 2;
+        box.w = newSide;
+        box.h = newSide;
+        box.x = Math.max(0, cx - newSide / 2);
+        box.y = Math.max(0, cy - newSide / 2);
+        syncBoxSideUI();
+        saveToLocalStorage();
+        renderAnnotationList();
+        draw();
+        return;
+      }
+
       const zoomFactor = e.deltaY < 0 ? 1.12 : 0.88;
       const mouseX = e.clientX - canvas.offsetLeft;
       const mouseY = e.clientY - canvas.offsetTop;
@@ -1059,7 +1146,7 @@
       const clickY = (e.clientY - rect.top - panY) / scale;
       const fname = fileList[currentFileIndex].name;
 
-      // 1. 檢查是否點到現有框的控制點或框體 (進入調整大小或平移模式)
+      // 1. 檢查是否點到現有框的控制點或框體
       if (currentTool !== 'scale_bar') {
         const hit = hitTestBox(clickX, clickY);
         if (hit) {
@@ -1069,15 +1156,22 @@
           dragStartImgX = clickX;
           dragStartImgY = clickY;
           initialBoxSnapshot = { ...projectData[fname].items[selectedIndex] };
+          syncBoxSideUI();
           renderAnnotationList();
           draw();
           return;
         }
       }
 
-      // 2. 若為病徵工具且點在空白處：直接單擊生成固定邊長方框並進入可微調狀態
+      // 2. 若為病徵工具且點在空白處：必須先標定比例尺，才能按設定邊長(mm)生成固定方框
       if (currentTool === 'UP_symptom' || currentTool === 'DOWN_symptom') {
-        const sidePx = getDefaultBoxSidePx();
+        const ratio = getActivePxPerMm();
+        if (!ratio) {
+          alert('⚠ 尚未標定比例尺！\n請先點擊右側「📏 畫比例尺」並沿著影像中的比例尺畫出線段後，再點擊病徵生成固定邊長方框。');
+          return;
+        }
+
+        const sidePx = defaultBoxSideMm * ratio;
         const varietyVal = document.getElementById('meta-variety').value.trim();
         const repeatVal = document.getElementById('attr-repeat').value.trim() || '1';
         const plantId = document.getElementById('plant-id-select').value;
@@ -1100,12 +1194,12 @@
         projectData[fname].items.push(newItem);
         selectedIndex = projectData[fname].items.length - 1;
 
-        // 生成後立刻允許直接按住拖曳微調位置
         interactionMode = 'moving';
         dragStartImgX = clickX;
         dragStartImgY = clickY;
         initialBoxSnapshot = { ...newItem };
 
+        syncBoxSideUI();
         saveToLocalStorage();
         renderAnnotationList();
         renderFileList();
@@ -1113,8 +1207,9 @@
         return;
       }
 
-      // 3. 比例尺 (scale_bar) 或 整片葉片 (leaf)：維持拖曳畫線/畫框
+      // 3. 比例尺 (scale_bar) 或 整片葉片 (leaf)
       selectedIndex = -1;
+      syncBoxSideUI();
       dragStartImgX = clickX;
       dragStartImgY = clickY;
       interactionMode = 'drawing';
@@ -1135,46 +1230,67 @@
 
       const fname = fileList[currentFileIndex]?.name;
 
-      // 處理方框縮放 (8控制點)
+      // 拖曳角落控制點時維持正方形等比例縮放（拖曳四邊中點則可單向微調）
       if (interactionMode === 'resizing' && selectedIndex !== -1 && fname) {
         const box = projectData[fname].items[selectedIndex];
         const dx = mouseImgX - dragStartImgX;
         const dy = mouseImgY - dragStartImgY;
-        const minSize = 6;
+        const minSize = 8;
 
         let newX = initialBoxSnapshot.x;
         let newY = initialBoxSnapshot.y;
         let newW = initialBoxSnapshot.w;
         let newH = initialBoxSnapshot.h;
 
-        if (activeHandle.includes('e')) {
-          newW = Math.max(minSize, initialBoxSnapshot.w + dx);
-        }
-        if (activeHandle.includes('s')) {
-          newH = Math.max(minSize, initialBoxSnapshot.h + dy);
-        }
-        if (activeHandle.includes('w')) {
-          const maxDx = initialBoxSnapshot.w - minSize;
-          const clampedDx = Math.min(dx, maxDx);
-          newX = initialBoxSnapshot.x + clampedDx;
-          newW = initialBoxSnapshot.w - clampedDx;
-        }
-        if (activeHandle.includes('n')) {
-          const maxDy = initialBoxSnapshot.h - minSize;
-          const clampedDy = Math.min(dy, maxDy);
-          newY = initialBoxSnapshot.y + clampedDy;
-          newH = initialBoxSnapshot.h - clampedDy;
+        if (activeHandle.length === 2) {
+          // 四角控制點：保持正方形等比例縮放邊長
+          let delta = Math.abs(dx) > Math.abs(dy) ? dx : dy;
+          if (activeHandle === 'nw') {
+            delta = Math.min(dx, dy);
+            newW = Math.max(minSize, initialBoxSnapshot.w - delta);
+            newH = newW;
+            newX = initialBoxSnapshot.x + (initialBoxSnapshot.w - newW);
+            newY = initialBoxSnapshot.y + (initialBoxSnapshot.h - newH);
+          } else if (activeHandle === 'ne') {
+            delta = Math.max(dx, -dy);
+            newW = Math.max(minSize, initialBoxSnapshot.w + delta);
+            newH = newW;
+            newY = initialBoxSnapshot.y + (initialBoxSnapshot.h - newH);
+          } else if (activeHandle === 'se') {
+            delta = Math.max(dx, dy);
+            newW = Math.max(minSize, initialBoxSnapshot.w + delta);
+            newH = newW;
+          } else if (activeHandle === 'sw') {
+            delta = Math.max(-dx, dy);
+            newW = Math.max(minSize, initialBoxSnapshot.w + delta);
+            newH = newW;
+            newX = initialBoxSnapshot.x + (initialBoxSnapshot.w - newW);
+          }
+        } else {
+          // 四邊中點控制點：單向調整
+          if (activeHandle === 'e') newW = Math.max(minSize, initialBoxSnapshot.w + dx);
+          if (activeHandle === 's') newH = Math.max(minSize, initialBoxSnapshot.h + dy);
+          if (activeHandle === 'w') {
+            const clampedDx = Math.min(dx, initialBoxSnapshot.w - minSize);
+            newX = initialBoxSnapshot.x + clampedDx;
+            newW = initialBoxSnapshot.w - clampedDx;
+          }
+          if (activeHandle === 'n') {
+            const clampedDy = Math.min(dy, initialBoxSnapshot.h - minSize);
+            newY = initialBoxSnapshot.y + clampedDy;
+            newH = initialBoxSnapshot.h - clampedDy;
+          }
         }
 
         box.x = newX;
         box.y = newY;
         box.w = newW;
         box.h = newH;
+        syncBoxSideUI();
         draw();
         return;
       }
 
-      // 處理方框整體平移
       if (interactionMode === 'moving' && selectedIndex !== -1 && fname) {
         const box = projectData[fname].items[selectedIndex];
         const dx = mouseImgX - dragStartImgX;
@@ -1185,7 +1301,6 @@
         return;
       }
 
-      // 處理新建比例尺或葉片框
       if (interactionMode === 'drawing') {
         if (currentTool === 'scale_bar') {
           currentRect = { x1: dragStartImgX, y1: dragStartImgY, x2: mouseImgX, y2: mouseImgY };
@@ -1201,7 +1316,6 @@
         return;
       }
 
-      // 更新滑鼠游標樣式
       if (currentFileIndex !== -1 && currentTool !== 'scale_bar') {
         const hit = hitTestBox(mouseImgX, mouseImgY);
         canvas.style.cursor = hit ? hit.cursor : 'crosshair';
@@ -1252,6 +1366,8 @@
             projectData[fname].pxPerMm = ratio;
             globalPxPerMm = ratio;
             updateScaleDisplay(ratio);
+            // 畫完比例尺後自動切回 UP_symptom，讓您立刻可以直接點擊病徵生成方框
+            setTool('UP_symptom');
           }
 
           saveToLocalStorage();
@@ -1270,17 +1386,18 @@
     function setTool(tool) {
       currentTool = tool;
       document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
-      document.querySelector(`[data-class="${tool}"]`).classList.add('active');
+      const btn = document.querySelector(`[data-class="${tool}"]`);
+      if (btn) btn.classList.add('active');
 
       const hintEl = document.getElementById('mode-hint');
       if (tool === 'scale_bar') {
-        hintEl.innerText = '模式：沿著比例尺兩端拖曳畫直線進行尺度校正';
+        hintEl.innerText = '模式：沿著比例尺兩端拖曳畫直線進行尺度校正（畫完自動切回病徵框工具）';
         hintEl.style.color = '#a29bfe';
       } else if (tool === 'UP_symptom' || tool === 'DOWN_symptom') {
-        hintEl.innerText = '模式：單擊病斑中心生成預設方框，拖曳白點微調大小';
+        hintEl.innerText = '模式：單擊病徵中心生成固定邊長方框（可直接改右側邊長、Shift+滾輪或拖曳白點調整）';
         hintEl.style.color = '#ff4757';
       } else {
-        hintEl.innerText = '模式：按住左鍵拖曳框選整片葉片（可拖曳白點調整）';
+        hintEl.innerText = '模式：按住左鍵拖曳框選整片葉片';
         hintEl.style.color = '#2ed573';
       }
       draw();
@@ -1313,8 +1430,8 @@
         if (b.repeat && b.plantId) desc += ` [R${b.repeat}-#${b.plantId}]`;
 
         if (b.type === 'UP_symptom' || b.type === 'DOWN_symptom') {
-          const areaStr = formatAreaText(b.w, b.h, ratio);
-          desc += ` | Rank:<b>${b.rank}</b> | <span style="color:#2ed573;">${areaStr}</span>`;
+          const metricsStr = formatBoxMetrics(b.w, b.h, ratio);
+          desc += ` | Rank:<b>${b.rank}</b> | <span style="color:#2ed573;">${metricsStr}</span>`;
         } else if (b.type === 'scale_bar') {
           desc += ` [${b.mm}mm]`;
         }
@@ -1333,6 +1450,7 @@
 
     function selectItem(idx) {
       selectedIndex = (selectedIndex === idx) ? -1 : idx;
+      syncBoxSideUI();
       renderAnnotationList();
       draw();
     }
@@ -1394,6 +1512,7 @@
       projectData[fname].items.splice(idx, 1);
       if (selectedIndex === idx) selectedIndex = -1;
       else if (selectedIndex > idx) selectedIndex--;
+      syncBoxSideUI();
       saveToLocalStorage();
       renderAnnotationList();
       renderFileList();
@@ -1438,7 +1557,8 @@
       const headers = [
         'vendor', 'Variety', 'Treatment', 'Repeat', 'Individual', 'Side', 'DAI', 
         'Rank', 'rank_group', 'Status', 'scale_status', 'px_per_mm', 
-        'Symptom_Area_px2', 'Symptom_Area_mm2', 'Symptom_Box_px', 'original_filename'
+        'Box_Width_mm', 'Box_Height_mm', 'Symptom_Area_px2', 'Symptom_Area_mm2', 
+        'Symptom_Box_px', 'original_filename'
       ];
       let csvRows = [headers.join(',')];
 
@@ -1455,7 +1575,7 @@
             csvRows.push([
               m.vendor, miss.variety || m.variety, m.treatment, miss.repeat, miss.plantId, side, m.dai,
               'NA', 'NA', 'Missing', scaleStatus, ratioStr,
-              'NA', 'NA', 'NA', fname
+              'NA', 'NA', 'NA', 'NA', 'NA', fname
             ].join(','));
           });
         });
@@ -1465,6 +1585,8 @@
           const side = b.type === 'UP_symptom' ? 'Up' : 'Down';
           const vName = b.variety || m.variety;
           const rGroup = getRankGroup(b.rank);
+          const wMm = ratio ? (b.w / ratio).toFixed(2) : 'NA';
+          const hMm = ratio ? (b.h / ratio).toFixed(2) : 'NA';
           const areaPx = (b.w * b.h).toFixed(2);
           const areaMm = ratio ? ((b.w * b.h) / (ratio * ratio)).toFixed(2) : 'NA';
           const boxStr = `${Math.round(b.x)}_${Math.round(b.y)}_${Math.round(b.w)}x${Math.round(b.h)}`;
@@ -1472,7 +1594,7 @@
           csvRows.push([
             m.vendor, vName, m.treatment, b.repeat, b.plantId, side, m.dai,
             b.rank, rGroup, 'Present', scaleStatus, ratioStr,
-            areaPx, areaMm, boxStr, fname
+            wMm, hMm, areaPx, areaMm, boxStr, fname
           ].join(','));
         });
       });

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>蝴蝶蘭黃葉病離葉接種影像標註與表現型系統 (Research Edition v7)</title>
+  <title>蝴蝶蘭黃葉病離葉接種影像標註與表現型系統 (Research Edition v9)</title>
   <style>
     :root {
       --bg-dark: #18181f;
@@ -45,7 +45,7 @@
       cursor: crosshair;
     }
     #sidebar-right {
-      width: 400px;
+      width: 405px;
       background-color: var(--bg-panel);
       border-left: 1px solid var(--border);
       display: flex;
@@ -119,6 +119,30 @@
       margin-bottom: 2px;
     }
 
+    /* Mock multi-variety chips */
+    #mock-variety-chips {
+      display: none;
+      margin-top: 5px;
+      padding-top: 5px;
+      border-top: 1px dashed var(--border);
+    }
+    .chip-btn {
+      background: #2e2e3b;
+      border: 1px solid var(--accent);
+      color: #a8c7fa;
+      padding: 2px 7px;
+      border-radius: 12px;
+      font-size: 0.7rem;
+      cursor: pointer;
+      margin-right: 4px;
+      margin-top: 3px;
+    }
+    .chip-btn:hover, .chip-btn.active {
+      background: var(--accent);
+      color: white;
+      font-weight: bold;
+    }
+
     /* File List */
     #file-list {
       flex: 1;
@@ -178,7 +202,7 @@
     /* Lists */
     .item-list {
       list-style: none;
-      height: 135px;
+      height: 130px;
       overflow-y: auto;
       background: #16161d;
       border-radius: 4px;
@@ -255,7 +279,7 @@
       <input type="file" id="folder-input" webkitdirectory directory multiple style="display:none;">
       <input type="file" id="json-input" accept=".json" style="display:none;">
       
-      <button class="btn" style="width:100%; margin-bottom:5px;" onclick="document.getElementById('folder-input').click()">選擇單一 DAI 資料夾</button>
+      <button class="btn" style="width:100%; margin-bottom:5px;" onclick="document.getElementById('folder-input').click()">選擇資料夾 (Variety品系 / Mock)</button>
       <button class="btn btn-secondary" style="width:100%;" onclick="document.getElementById('json-input').click()">匯入進度 (.json) 接續標註</button>
       
       <div id="autosave-status">
@@ -278,15 +302,15 @@
     
     <!-- 2. 試驗欄位對應 -->
     <div class="card">
-      <div class="section-title">2. 試驗欄位對應 (自動解析檔名)</div>
+      <div class="section-title">2. 試驗欄位對應 (自動解析路徑與檔名)</div>
       <div class="grid-2" style="margin-bottom: 5px;">
         <div>
           <label>廠商 / 蘭園 (Vendor)</label>
-          <input type="text" id="meta-vendor" placeholder="例: Chi_Yui">
+          <input type="text" id="meta-vendor" placeholder="例: SOGO">
         </div>
         <div>
-          <label>品系 (Variety)</label>
-          <input type="text" id="meta-variety" placeholder="例: cys185">
+          <label>目前標註品系 (Variety)</label>
+          <input type="text" id="meta-variety" placeholder="例: F1248 或 355-1">
         </div>
       </div>
       <div class="grid-2">
@@ -299,8 +323,13 @@
         </div>
         <div>
           <label>接種天數 (DAI)</label>
-          <input type="text" id="meta-dai" placeholder="例: 5">
+          <input type="text" id="meta-dai" placeholder="例: 2">
         </div>
+      </div>
+      <!-- Mock 多品系快速切換列 -->
+      <div id="mock-variety-chips">
+        <span style="font-size:0.68rem; color:#ffa502;">本盤 Mock 包含多品系 (點擊切換目前標註品系)：</span>
+        <div id="chip-container"></div>
       </div>
     </div>
 
@@ -364,7 +393,7 @@
       <button class="btn btn-warning" style="width:100%; padding:5px;" onclick="markPlantMissing()">＋ 標記目前 [重複 + 個體] 為「缺株 (Missing)」</button>
     </div>
 
-    <!-- 5. 選擇標註工具 (完整恢復上下接種區固定框 + 病徵範圍框 + 葉片框) -->
+    <!-- 5. 選擇標註工具 -->
     <div class="card">
       <div class="section-title">5. 選擇標註工具</div>
       <div class="grid-2" style="margin-bottom: 6px;">
@@ -411,6 +440,10 @@
     <div class="section-title" style="color:white; margin-bottom:10px;">修改標註屬性</div>
     <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:12px;">
       <div>
+        <label>品系 (Variety)</label>
+        <input type="text" id="edit-variety">
+      </div>
+      <div>
         <label>重複 (Repeat)</label>
         <input type="text" id="edit-repeat">
       </div>
@@ -442,7 +475,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'orchid_annotator_autosave_v7';
+    const STORAGE_KEY = 'orchid_annotator_autosave_v9';
     let fileList = [];
     let currentFileIndex = -1;
     let currentImage = new Image();
@@ -461,7 +494,6 @@
     let isPanning = false, startPanX = 0, startPanY = 0;
     let isDrawing = false, startX = 0, startY = 0, currentRect = null;
 
-    // 類別定義 (對齊圖三 Up_site 青藍色、Down_site 橘黃色)
     const CLASS_MAP = {
       'leaf':         { id: 0, color: '#2ed573', label: 'Leaf' },
       'Up_site':      { id: 1, color: '#00e5ff', label: 'Up_site' },
@@ -531,7 +563,7 @@
           saveToLocalStorage();
           renderFileList();
           if (currentFileIndex !== -1) loadFile(currentFileIndex);
-          alert(`成功匯入 ${Object.keys(imported).length} 張影像進度！請選擇對應 DAI 資料夾繼續標註。`);
+          alert(`成功匯入 ${Object.keys(imported).length} 張影像進度！請選擇對應資料夾繼續標註。`);
         } catch (err) { alert('JSON 檔案格式錯誤'); }
       };
       reader.readAsText(file);
@@ -553,7 +585,7 @@
       if (files.length === 0) return;
 
       if (files.length > 100) {
-        const proceed = confirm(`偵測到 ${files.length} 張影像，一次載入過多照片可能卡頓。\n建議點「取消」並改選單一 DAI 資料夾。確定仍要載入嗎？`);
+        const proceed = confirm(`偵測到 ${files.length} 張影像，一次載入過多照片可能卡頓。\n建議點「取消」並改選單一品系或 Mock 資料夾。確定仍要載入嗎？`);
         if (!proceed) { e.target.value = ''; return; }
       }
 
@@ -568,56 +600,86 @@
       loadFile(0);
     });
 
-    // 解析檔名如: chi_yui_repeat_1__CHI_cys185_12345_732436.JPG 或 SHU_TWM-F89054_12345.jpg
+    // 同時支援 Inoculated (SOGO_F1248_1-7_2DAI.JPG) 與 Mock (MOCK_355-1_288-4_TH259_6DAI.JPG) 之解析器
     function parsePathAndFilename(fullPath, filename) {
       const nameWithoutExt = filename.substring(0, filename.lastIndexOf('.')) || filename;
-      
-      // 1. 提取 Repeat
-      let repeatMatch = fullPath.match(/repeat[_-]?(\d+)/i);
+      const pathSegments = fullPath.split('/');
+      const parts = nameWithoutExt.split('_');
+
+      // 1. 提取 Repeat (若路徑有包含 Repeat 1 則自動抓取，否則預設為 1)
+      let repeatMatch = fullPath.match(/Repeat[_-\s]*(\d+)/i);
       let repeat = repeatMatch ? repeatMatch[1] : '1';
 
-      // 2. 提取 DAI
+      // 2. 提取 DAI (從檔名或路徑抓取如 _2DAI 或 _6DAI)
       let daiMatch = fullPath.match(/(\d+)\s*DAI/i);
       let dai = daiMatch ? daiMatch[1] : '';
 
-      // 3. 偵測 Mock
+      // 3. 偵測 Treatment (路徑或檔名包含 Mock 則為 Mock，否則為 Inoculated)
       let isMock = /mock/i.test(fullPath);
       let treatment = isMock ? 'Mock' : 'Inoculated';
 
-      // 4. 提取 Vendor 與 Variety
       let vendor = '';
       let variety = '';
-      if (nameWithoutExt.includes('__')) {
-        // 處理 chi_yui_repeat_1__CHI_cys185_12345_732436 格式
-        const [leftPart, rightPart] = nameWithoutExt.split('__');
-        vendor = leftPart.replace(/_?repeat[_-]?\d+/i, '');
-        const rParts = rightPart.split('_');
-        variety = rParts.length >= 2 ? rParts[1] : rParts[0];
-      } else {
-        const parts = nameWithoutExt.split('_');
-        vendor = parts[0] || '';
-        variety = parts.slice(1, parts.length - 1).join('_') || parts[0] || '';
-      }
-
-      // 5. 提取株號 (尋找如 1-5, 6-10, 12345, 67890, 123678)
+      let mockVarieties = [];
       let plants = [];
-      const parts = nameWithoutExt.split('_');
-      // 從後往前找第一個符合株號規則的區段 (排除 6 位數時間戳記如 732436)
-      for (let i = parts.length - 1; i >= 1; i--) {
-        const seg = parts[i];
-        if (seg.includes('-')) {
-          const [start, end] = seg.split('-').map(Number);
-          if (!isNaN(start) && !isNaN(end) && end <= 20) {
-            for (let k = start; k <= end; k++) plants.push(k);
+
+      if (isMock) {
+        // === Mock 結構: MOCK_355-1_288-4_TH259_6DAI.JPG ===
+        // 嘗試從路徑 Repeat 前一層尋找蘭園名稱 (例如 .../SOGO/Repeat 1/Mock/...)
+        const repIdx = pathSegments.findIndex(s => /Repeat[_-\s]*\d+/i.test(s));
+        if (repIdx > 0) {
+          vendor = pathSegments[repIdx - 1];
+        } else if (!/^mock$/i.test(parts[0])) {
+          vendor = parts[0];
+        }
+
+        // 取出 MOCK_ 與 _6DAI 之間的所有品系名稱 (355-1, 288-4, TH259)
+        mockVarieties = parts.filter(seg => {
+          if (/^mock$/i.test(seg)) return false;
+          if (/^\d+\s*DAI$/i.test(seg)) return false;
+          return true;
+        });
+        variety = mockVarieties[0] || '';
+        // Mock 組通常每品系 1~2 株，提供預設 1~5 號選單
+        plants = [1, 2, 3, 4, 5];
+      } else {
+        // === Inoculated 結構: SOGO_F1248_1-7_2DAI.JPG ===
+        vendor = parts[0] || '';
+
+        const middleParts = parts.slice(1).filter(seg => {
+          if (/^\d+\s*DAI$/i.test(seg)) return false;
+          if (/^\d+-\d+$/.test(seg)) return false;
+          if (/^\d+$/.test(seg)) return false;
+          return true;
+        });
+        variety = middleParts.join('_') || '';
+
+        if (!variety && pathSegments.length >= 2) {
+          const parentFolder = pathSegments[pathSegments.length - 2];
+          if (parentFolder.includes('_')) {
+            variety = parentFolder.split('_').slice(1).join('_');
+          }
+        }
+
+        // 提取株號 (1-7, 6-10 或 123678)
+        for (let i = parts.length - 1; i >= 1; i--) {
+          const seg = parts[i];
+          if (/^\d+\s*DAI$/i.test(seg)) continue;
+
+          if (seg.includes('-')) {
+            const [start, end] = seg.split('-').map(Number);
+            if (!isNaN(start) && !isNaN(end) && end <= 30) {
+              for (let k = start; k <= end; k++) plants.push(k);
+              break;
+            }
+          } else if (/^\d+$/.test(seg)) {
+            plants = seg.split('').map(n => n === '0' ? 10 : Number(n));
             break;
           }
-        } else if (/^[0-9]{1,5}$/.test(seg) && !(parts.length > 3 && i === parts.length - 1 && seg.length >= 5 && !seg.startsWith('1') && !seg.startsWith('6'))) {
-          plants = seg.split('').map(n => n === '0' ? 10 : Number(n));
-          break;
         }
       }
 
-      return { vendor, variety, repeat, dai, treatment, plants };
+      return { vendor, variety, mockVarieties, repeat, dai, treatment, plants };
     }
 
     ['meta-vendor', 'meta-variety', 'meta-treatment', 'meta-dai'].forEach(id => {
@@ -631,6 +693,7 @@
           treatment: document.getElementById('meta-treatment').value,
           dai: document.getElementById('meta-dai').value
         };
+        updateMockChipsHighlight();
         saveToLocalStorage();
       });
     });
@@ -669,6 +732,14 @@
       });
     }
 
+    function updateMockChipsHighlight() {
+      const currentVar = document.getElementById('meta-variety').value;
+      document.querySelectorAll('.chip-btn').forEach(btn => {
+        if (btn.dataset.val === currentVar) btn.classList.add('active');
+        else btn.classList.remove('active');
+      });
+    }
+
     function loadFile(index) {
       currentFileIndex = index;
       highlightedIndex = -1;
@@ -682,6 +753,30 @@
       document.getElementById('meta-treatment').value = currentData.meta.treatment || 'Inoculated';
       document.getElementById('meta-dai').value = currentData.meta.dai || '';
       if (item.parsed.repeat) document.getElementById('attr-repeat').value = item.parsed.repeat;
+
+      // 渲染 Mock 多品系快速切換按鈕
+      const chipBox = document.getElementById('mock-variety-chips');
+      const chipContainer = document.getElementById('chip-container');
+      chipContainer.innerHTML = '';
+      if (item.parsed.mockVarieties && item.parsed.mockVarieties.length > 0) {
+        chipBox.style.display = 'block';
+        item.parsed.mockVarieties.forEach(v => {
+          const btn = document.createElement('button');
+          btn.className = 'chip-btn';
+          btn.dataset.val = v;
+          btn.innerText = v;
+          btn.onclick = () => {
+            document.getElementById('meta-variety').value = v;
+            projectData[item.name].meta.variety = v;
+            updateMockChipsHighlight();
+            saveToLocalStorage();
+          };
+          chipContainer.appendChild(btn);
+        });
+        updateMockChipsHighlight();
+      } else {
+        chipBox.style.display = 'none';
+      }
 
       const activeRatio = currentData.pxPerMm || globalPxPerMm;
       updateScaleDisplay(activeRatio);
@@ -751,19 +846,20 @@
       if (currentFileIndex === -1) return;
       const repeatVal = document.getElementById('attr-repeat').value.trim() || '1';
       const plantId = document.getElementById('plant-id-select').value;
+      const currentVar = document.getElementById('meta-variety').value.trim();
       if (!plantId) return alert('請選擇個體編號！');
 
       const fname = fileList[currentFileIndex].name;
       const missingList = projectData[fname].missingPlants;
-      const exists = missingList.some(m => m.repeat === repeatVal && m.plantId === plantId);
+      const exists = missingList.some(m => m.repeat === repeatVal && m.plantId === plantId && m.variety === currentVar);
 
       if (!exists) {
-        missingList.push({ repeat: repeatVal, plantId: plantId });
+        missingList.push({ repeat: repeatVal, plantId: plantId, variety: currentVar });
         saveToLocalStorage();
         renderAnnotationList();
         renderFileList();
       } else {
-        alert(`警告：重複 R${repeatVal} - 個體 #${plantId} 已經標記為缺株！`);
+        alert(`警告：${currentVar} [R${repeatVal}-#${plantId}] 已經標記為缺株！`);
       }
     }
 
@@ -810,15 +906,13 @@
           ctx.fillStyle = style.color + (isHighlighted ? '40' : '18');
           ctx.fillRect(b.x, b.y, b.w, b.h);
           
-          // 標籤黑底高對比顯示 (比照圖三風格)
           ctx.font = `bold ${13 / scale}px sans-serif`;
           let tag = `${style.label}`;
+          if (b.variety) tag += ` (${b.variety})`;
           if (b.repeat && b.plantId) tag += ` [R${b.repeat}-#${b.plantId}]`;
           if (b.rank !== null && b.rank !== undefined) tag += ` Rank:${b.rank}`;
           if (b.type === 'UP_symptom' || b.type === 'DOWN_symptom') {
             tag += ` (${formatAreaText(b.w, b.h, ratio)})`;
-          } else if (b.type === 'Up_site' || b.type === 'Down_site') {
-            tag += ` (${b.roiMm}mm)`;
           }
 
           const textWidth = ctx.measureText(tag).width;
@@ -832,7 +926,6 @@
         }
       });
 
-      // 繪製正在拖曳中的框線
       if (isDrawing && currentRect) {
         ctx.strokeStyle = CLASS_MAP[currentTool].color;
         ctx.lineWidth = 2.5 / scale;
@@ -851,7 +944,6 @@
         }
       }
 
-      // 滑鼠跟隨預覽固定尺度 Up_site / Down_site 方框
       if ((currentTool === 'Up_site' || currentTool === 'Down_site') && mouseImgX !== null && ratio) {
         const roiMm = parseFloat(document.getElementById('roi-mm-input').value) || 10;
         const sidePx = roiMm * ratio;
@@ -882,14 +974,14 @@
     window.addEventListener('keydown', (e) => { if (e.code === 'Space') isPanning = true; });
     window.addEventListener('keyup', (e) => { if (e.code === 'Space') isPanning = false; });
 
-    function checkDuplicateAndConfirm(fname, type, repeatVal, plantId) {
+    function checkDuplicateAndConfirm(fname, type, varietyVal, repeatVal, plantId) {
       if (type === 'scale_bar' || type === 'leaf') return true;
       const existingIdx = projectData[fname].items.findIndex(
-        it => it.type === type && it.repeat === repeatVal && it.plantId === plantId
+        it => it.type === type && it.variety === varietyVal && it.repeat === repeatVal && it.plantId === plantId
       );
       if (existingIdx !== -1) {
         const overwrite = confirm(
-          `⚠ 重複標註警告：\n重複 R${repeatVal} - 個體 #${plantId} 已經有「${CLASS_MAP[type].label}」紀錄！\n\n按「確定」將覆蓋舊紀錄；按「取消」則保留兩筆。`
+          `⚠ 重複標註警告：\n品系 ${varietyVal} [R${repeatVal}-#${plantId}] 已經有「${CLASS_MAP[type].label}」紀錄！\n\n按「確定」將覆蓋舊紀錄；按「取消」則保留兩筆。`
         );
         if (overwrite) {
           projectData[fname].items.splice(existingIdx, 1);
@@ -911,7 +1003,6 @@
       const clickX = (e.clientX - rect.left - panX) / scale;
       const clickY = (e.clientY - rect.top - panY) / scale;
 
-      // Up_site / Down_site 模式：單擊中心生成固定物理尺度方框
       if (currentTool === 'Up_site' || currentTool === 'Down_site') {
         const ratio = getActivePxPerMm();
         if (!ratio) {
@@ -920,15 +1011,17 @@
         }
         const roiMm = parseFloat(document.getElementById('roi-mm-input').value) || 10;
         const sidePx = roiMm * ratio;
+        const varietyVal = document.getElementById('meta-variety').value.trim();
         const repeatVal = document.getElementById('attr-repeat').value.trim() || '1';
         const plantId = document.getElementById('plant-id-select').value;
         const rankVal = document.getElementById('rank-select').value;
         const fname = fileList[currentFileIndex].name;
 
-        checkDuplicateAndConfirm(fname, currentTool, repeatVal, plantId);
+        checkDuplicateAndConfirm(fname, currentTool, varietyVal, repeatVal, plantId);
 
         projectData[fname].items.push({
           type: currentTool,
+          variety: varietyVal,
           repeat: repeatVal,
           plantId: plantId,
           rank: rankVal,
@@ -991,16 +1084,18 @@
           : (currentRect.w > 4 && currentRect.h > 4);
 
         if (isValid) {
+          const varietyVal = document.getElementById('meta-variety').value.trim();
           const repeatVal = document.getElementById('attr-repeat').value.trim() || '1';
           const plantId = document.getElementById('plant-id-select').value;
           const rankVal = document.getElementById('rank-select').value;
           const mmVal = parseFloat(document.getElementById('scale-mm-input').value) || 10;
           const fname = fileList[currentFileIndex].name;
 
-          checkDuplicateAndConfirm(fname, currentTool, repeatVal, plantId);
+          checkDuplicateAndConfirm(fname, currentTool, varietyVal, repeatVal, plantId);
 
           const newItem = {
             type: currentTool,
+            variety: currentTool === 'scale_bar' ? null : varietyVal,
             repeat: currentTool === 'scale_bar' ? null : repeatVal,
             plantId: currentTool === 'scale_bar' ? null : plantId,
             rank: (currentTool === 'UP_symptom' || currentTool === 'DOWN_symptom') ? rankVal : null,
@@ -1061,7 +1156,7 @@
         const li = document.createElement('li');
         li.style.color = '#ffa502';
         li.innerHTML = `
-          <span>[缺株 Missing] R${m.repeat} - 個體 #${m.plantId}</span>
+          <span>[缺株 Missing] ${m.variety || ''} [R${m.repeat}-#${m.plantId}]</span>
           <button class="btn btn-danger" style="padding:2px 6px; font-size:0.65rem;" onclick="removeMissing(${idx})">刪除</button>
         `;
         ul.appendChild(li);
@@ -1073,10 +1168,11 @@
         if (idx === highlightedIndex) li.style.backgroundColor = '#2e2e42';
 
         let desc = `<b>${CLASS_MAP[b.type].label}</b>`;
+        if (b.variety) desc += ` (${b.variety})`;
         if (b.repeat && b.plantId) desc += ` [R${b.repeat}-#${b.plantId}]`;
 
         if (b.type === 'Up_site' || b.type === 'Down_site') {
-          desc += ` | Rank:<b>${b.rank}</b> (${b.roiMm}mm)`;
+          desc += ` | Rank:<b>${b.rank}</b>`;
         } else if (b.type === 'UP_symptom' || b.type === 'DOWN_symptom') {
           const areaStr = formatAreaText(b.w, b.h, ratio);
           desc += ` | Rank:<b>${b.rank}</b> | <span style="color:#2ed573;">${areaStr}</span>`;
@@ -1108,6 +1204,7 @@
       if (!item) return;
 
       editingIndex = idx;
+      document.getElementById('edit-variety').value = item.variety || '';
       document.getElementById('edit-repeat').value = item.repeat || '1';
       document.getElementById('edit-plant-id').value = item.plantId || '1';
       
@@ -1132,6 +1229,7 @@
       const fname = fileList[currentFileIndex].name;
       const item = projectData[fname].items[editingIndex];
 
+      item.variety = document.getElementById('edit-variety').value.trim();
       item.repeat = document.getElementById('edit-repeat').value.trim() || '1';
       item.plantId = document.getElementById('edit-plant-id').value.trim() || '1';
       if (item.rank !== null && item.rank !== undefined) {
@@ -1196,7 +1294,6 @@
       }
     }
 
-    // 對齊圖二 Excel 研究管線結構之 CSV 匯出
     function exportCSV() {
       const headers = [
         'vendor', 'Variety', 'Treatment', 'Repeat', 'Individual', 'Side', 'DAI', 
@@ -1218,29 +1315,29 @@
         data.missingPlants.forEach(miss => {
           ['Up', 'Down'].forEach(side => {
             csvRows.push([
-              m.vendor, m.variety, m.treatment, miss.repeat, miss.plantId, side, m.dai,
+              m.vendor, miss.variety || m.variety, m.treatment, miss.repeat, miss.plantId, side, m.dai,
               'NA', 'NA', 'Missing', scaleStatus, ratioStr,
               'NA', 'NA', 'NA', 'NA', fname
             ].join(','));
           });
         });
 
-        // 2. 收集本張圖內所有的 (Repeat + Individual) 組合
+        // 2. 收集本張圖內所有的 (Variety + Repeat + Individual) 組合
         const keys = new Set();
         data.items.forEach(b => {
           if (b.repeat && b.plantId && b.type !== 'leaf') {
-            keys.add(`${b.repeat}|||${b.plantId}`);
+            keys.add(`${b.variety || m.variety}|||${b.repeat}|||${b.plantId}`);
           }
         });
 
         keys.forEach(key => {
-          const [rep, pid] = key.split('|||');
+          const [vName, rep, pid] = key.split('|||');
           ['Up', 'Down'].forEach(side => {
             const siteType = side === 'Up' ? 'Up_site' : 'Down_site';
             const sympType = side === 'Up' ? 'UP_symptom' : 'DOWN_symptom';
 
-            const siteBox = data.items.find(b => b.repeat === rep && b.plantId === pid && b.type === siteType);
-            const sympBox = data.items.find(b => b.repeat === rep && b.plantId === pid && b.type === sympType);
+            const siteBox = data.items.find(b => (b.variety || m.variety) === vName && b.repeat === rep && b.plantId === pid && b.type === siteType);
+            const sympBox = data.items.find(b => (b.variety || m.variety) === vName && b.repeat === rep && b.plantId === pid && b.type === sympType);
 
             if (siteBox || sympBox) {
               const rank = siteBox ? siteBox.rank : (sympBox ? sympBox.rank : 'NA');
@@ -1252,7 +1349,7 @@
               const roiStr = `${Math.round(targetBox.x)}_${Math.round(targetBox.y)}_${Math.round(targetBox.w)}x${Math.round(targetBox.h)}`;
 
               csvRows.push([
-                m.vendor, m.variety, m.treatment, rep, pid, side, m.dai,
+                m.vendor, vName, m.treatment, rep, pid, side, m.dai,
                 rank, rGroup, 'Present', scaleStatus, ratioStr,
                 boxMm, boxPx, sympMm, roiStr, fname
               ].join(','));

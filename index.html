@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>蝴蝶蘭黃葉病離葉接種影像標註與表現型系統 (Research Edition v9)</title>
+  <title>蝴蝶蘭黃葉病離葉接種影像標註與表現型系統 (Research Edition v10)</title>
   <style>
     :root {
       --bg-dark: #18181f;
@@ -185,11 +185,11 @@
       line-height: 1.25;
     }
     .tool-btn.active {
-      border-color: #00d2d3;
-      background-color: #32384d;
+      border-color: #ff4757;
+      background-color: #3a2d35;
       color: white;
       font-weight: bold;
-      box-shadow: inset 0 0 0 1px #00d2d3;
+      box-shadow: inset 0 0 0 1px #ff4757;
     }
     .tool-sub {
       display: block;
@@ -202,7 +202,7 @@
     /* Lists */
     .item-list {
       list-style: none;
-      height: 130px;
+      height: 145px;
       overflow-y: auto;
       background: #16161d;
       border-radius: 4px;
@@ -293,8 +293,8 @@
   <!-- 中間：高解析度互動標註畫布 -->
   <div id="main-canvas-container">
     <canvas id="main-canvas"></canvas>
-    <div id="scale-warning-banner">⚠ 尚未標定比例尺！請先用「📏 畫比例尺線段」校正尺度</div>
-    <div id="info-overlay">縮放: <span id="zoom-level">100%</span> | 滾輪縮放，Space+拖曳平移 | <span id="mode-hint" style="color:#00d2d3;">模式：單擊接種中心生成固定 mm Up_site 方框</span></div>
+    <div id="scale-warning-banner">⚠ 尚未標定比例尺！若需計算病斑真實面積 (mm²)，請先畫比例尺線段</div>
+    <div id="info-overlay">縮放: <span id="zoom-level">100%</span> | 滾輪縮放，Space+拖曳平移 | <span id="mode-hint" style="color:#ff4757;">模式：按住左鍵拖曳框選病徵實際範圍 + 綁定 Rank</span></div>
   </div>
 
   <!-- 右側：試驗欄位、比例尺與病斑標註控制台 -->
@@ -333,29 +333,20 @@
       </div>
     </div>
 
-    <!-- 3. 比例尺標定與固定物理尺寸 ROI 設定 -->
+    <!-- 3. 比例尺標定 -->
     <div class="card">
-      <div class="section-title">3. 比例尺標定 & 接種框尺寸 (mm)</div>
-      <div class="grid-2" style="margin-bottom: 6px;">
-        <div>
+      <div class="section-title">3. 比例尺標定 (換算病斑真實面積 mm²)</div>
+      <div style="display:flex; align-items:center; gap:6px;">
+        <div style="width:95px;">
           <label>比例尺實長 (mm)</label>
-          <div style="display:flex; gap:4px; align-items:center;">
-            <input type="number" id="scale-mm-input" value="10">
-            <span style="font-size:0.75rem;">mm</span>
-          </div>
+          <input type="number" id="scale-mm-input" value="10">
         </div>
-        <div>
-          <label>Site 方框邊長 (mm)</label>
-          <div style="display:flex; gap:3px; align-items:center;">
-            <input type="number" id="roi-mm-input" value="10" oninput="draw()">
-            <button class="btn btn-secondary" style="padding:4px 5px; font-size:0.68rem;" onclick="setRoiMm(10)">10</button>
-            <button class="btn btn-secondary" style="padding:4px 5px; font-size:0.68rem;" onclick="setRoiMm(30)">30</button>
-          </div>
+        <div style="flex:1; padding-top:12px;">
+          <button class="tool-btn" data-class="scale_bar" onclick="setTool('scale_bar')">📏 畫比例尺線段</button>
         </div>
-      </div>
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-        <button class="tool-btn" style="flex:1;" data-class="scale_bar" onclick="setTool('scale_bar')">📏 畫比例尺線段</button>
-        <span style="font-size:0.73rem; color:var(--warning); font-weight:bold; white-space:nowrap;" id="scale-ratio-display">尚未標定比例尺</span>
+        <div style="padding-top:12px;">
+          <span style="font-size:0.73rem; color:var(--warning); font-weight:bold; white-space:nowrap;" id="scale-ratio-display">尚未標定比例尺</span>
+        </div>
       </div>
     </div>
 
@@ -393,25 +384,17 @@
       <button class="btn btn-warning" style="width:100%; padding:5px;" onclick="markPlantMissing()">＋ 標記目前 [重複 + 個體] 為「缺株 (Missing)」</button>
     </div>
 
-    <!-- 5. 選擇標註工具 -->
+    <!-- 5. 選擇標註工具 (僅保留病徵範圍框與葉片區域框) -->
     <div class="card">
       <div class="section-title">5. 選擇標註工具</div>
       <div class="grid-2" style="margin-bottom: 6px;">
-        <button class="tool-btn active" data-class="Up_site" onclick="setTool('Up_site')">
-          🟦 Up_site (上接種框)
-          <span class="tool-sub">單擊中心生成固定 mm 框 + Rank</span>
-        </button>
-        <button class="tool-btn" data-class="Down_site" onclick="setTool('Down_site')">
-          🟧 Down_site (下接種框)
-          <span class="tool-sub">單擊中心生成固定 mm 框 + Rank</span>
-        </button>
-        <button class="tool-btn" data-class="UP_symptom" onclick="setTool('UP_symptom')">
+        <button class="tool-btn active" data-class="UP_symptom" onclick="setTool('UP_symptom')">
           🔴 UP 病徵實際範圍
-          <span class="tool-sub">拖曳框選病斑 + 計算面積</span>
+          <span class="tool-sub">拖曳框選病斑 + Rank + 面積</span>
         </button>
         <button class="tool-btn" data-class="DOWN_symptom" onclick="setTool('DOWN_symptom')">
           🟠 DOWN 病徵實際範圍
-          <span class="tool-sub">拖曳框選病斑 + 計算面積</span>
+          <span class="tool-sub">拖曳框選病斑 + Rank + 面積</span>
         </button>
       </div>
       <button class="tool-btn" data-class="leaf" onclick="setTool('leaf')">
@@ -427,7 +410,7 @@
 
     <!-- 6. 匯出區 -->
     <div style="margin-top:auto; display:flex; flex-direction:column; gap:5px; flex-shrink: 0;">
-      <button class="btn" onclick="exportCSV()">6. 匯出 Excel/CSV 總表 (對齊研究管線欄位)</button>
+      <button class="btn" onclick="exportCSV()">6. 匯出 Excel/CSV 總表 (含 Rank 與病斑面積)</button>
       <div class="grid-2">
         <button class="btn btn-secondary" onclick="exportYOLO()">匯出 YOLO (.txt)</button>
         <button class="btn btn-secondary" onclick="exportJSON()">下載備份 (.json)</button>
@@ -475,18 +458,17 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'orchid_annotator_autosave_v9';
+    const STORAGE_KEY = 'orchid_annotator_autosave_v10';
     let fileList = [];
     let currentFileIndex = -1;
     let currentImage = new Image();
     let currentObjectUrl = null;
     
     let projectData = {}; 
-    let currentTool = 'Up_site';
+    let currentTool = 'UP_symptom';
     let globalPxPerMm = null;
     let highlightedIndex = -1;
     let editingIndex = -1;
-    let mouseImgX = null, mouseImgY = null;
 
     const canvas = document.getElementById('main-canvas');
     const ctx = canvas.getContext('2d');
@@ -494,19 +476,13 @@
     let isPanning = false, startPanX = 0, startPanY = 0;
     let isDrawing = false, startX = 0, startY = 0, currentRect = null;
 
+    // 類別定義 (0: leaf, 1: UP_symptom, 2: DOWN_symptom)
     const CLASS_MAP = {
       'leaf':         { id: 0, color: '#2ed573', label: 'Leaf' },
-      'Up_site':      { id: 1, color: '#00e5ff', label: 'Up_site' },
-      'Down_site':    { id: 2, color: '#ffa502', label: 'Down_site' },
-      'UP_symptom':   { id: 3, color: '#ff4757', label: 'UP_Symp' },
-      'DOWN_symptom': { id: 4, color: '#ff6b81', label: 'DOWN_Symp' },
+      'UP_symptom':   { id: 1, color: '#ff4757', label: 'UP_Symp' },
+      'DOWN_symptom': { id: 2, color: '#ffa502', label: 'DOWN_Symp' },
       'scale_bar':    { id: null, color: '#a29bfe', label: 'Scale' }
     };
-
-    function setRoiMm(val) {
-      document.getElementById('roi-mm-input').value = val;
-      draw();
-    }
 
     function getRankGroup(rankVal) {
       const r = Number(rankVal);
@@ -600,21 +576,17 @@
       loadFile(0);
     });
 
-    // 同時支援 Inoculated (SOGO_F1248_1-7_2DAI.JPG) 與 Mock (MOCK_355-1_288-4_TH259_6DAI.JPG) 之解析器
     function parsePathAndFilename(fullPath, filename) {
       const nameWithoutExt = filename.substring(0, filename.lastIndexOf('.')) || filename;
       const pathSegments = fullPath.split('/');
       const parts = nameWithoutExt.split('_');
 
-      // 1. 提取 Repeat (若路徑有包含 Repeat 1 則自動抓取，否則預設為 1)
       let repeatMatch = fullPath.match(/Repeat[_-\s]*(\d+)/i);
       let repeat = repeatMatch ? repeatMatch[1] : '1';
 
-      // 2. 提取 DAI (從檔名或路徑抓取如 _2DAI 或 _6DAI)
       let daiMatch = fullPath.match(/(\d+)\s*DAI/i);
       let dai = daiMatch ? daiMatch[1] : '';
 
-      // 3. 偵測 Treatment (路徑或檔名包含 Mock 則為 Mock，否則為 Inoculated)
       let isMock = /mock/i.test(fullPath);
       let treatment = isMock ? 'Mock' : 'Inoculated';
 
@@ -624,8 +596,6 @@
       let plants = [];
 
       if (isMock) {
-        // === Mock 結構: MOCK_355-1_288-4_TH259_6DAI.JPG ===
-        // 嘗試從路徑 Repeat 前一層尋找蘭園名稱 (例如 .../SOGO/Repeat 1/Mock/...)
         const repIdx = pathSegments.findIndex(s => /Repeat[_-\s]*\d+/i.test(s));
         if (repIdx > 0) {
           vendor = pathSegments[repIdx - 1];
@@ -633,17 +603,14 @@
           vendor = parts[0];
         }
 
-        // 取出 MOCK_ 與 _6DAI 之間的所有品系名稱 (355-1, 288-4, TH259)
         mockVarieties = parts.filter(seg => {
           if (/^mock$/i.test(seg)) return false;
           if (/^\d+\s*DAI$/i.test(seg)) return false;
           return true;
         });
         variety = mockVarieties[0] || '';
-        // Mock 組通常每品系 1~2 株，提供預設 1~5 號選單
         plants = [1, 2, 3, 4, 5];
       } else {
-        // === Inoculated 結構: SOGO_F1248_1-7_2DAI.JPG ===
         vendor = parts[0] || '';
 
         const middleParts = parts.slice(1).filter(seg => {
@@ -661,7 +628,6 @@
           }
         }
 
-        // 提取株號 (1-7, 6-10 或 123678)
         for (let i = parts.length - 1; i >= 1; i--) {
           const seg = parts[i];
           if (/^\d+\s*DAI$/i.test(seg)) continue;
@@ -754,7 +720,6 @@
       document.getElementById('meta-dai').value = currentData.meta.dai || '';
       if (item.parsed.repeat) document.getElementById('attr-repeat').value = item.parsed.repeat;
 
-      // 渲染 Mock 多品系快速切換按鈕
       const chipBox = document.getElementById('mock-variety-chips');
       const chipContainer = document.getElementById('chip-container');
       chipContainer.innerHTML = '';
@@ -824,7 +789,7 @@
         banner.style.display = 'none';
       } else {
         el.innerText = '尚未標定比例尺';
-        el.style.color = '#ff4757';
+        el.style.color = '#ffa502';
         banner.style.display = currentFileIndex !== -1 ? 'block' : 'none';
       }
     }
@@ -944,18 +909,6 @@
         }
       }
 
-      if ((currentTool === 'Up_site' || currentTool === 'Down_site') && mouseImgX !== null && ratio) {
-        const roiMm = parseFloat(document.getElementById('roi-mm-input').value) || 10;
-        const sidePx = roiMm * ratio;
-        const half = sidePx / 2;
-
-        ctx.strokeStyle = CLASS_MAP[currentTool].color;
-        ctx.lineWidth = 2 / scale;
-        ctx.setLineDash([5 / scale, 5 / scale]);
-        ctx.strokeRect(mouseImgX - half, mouseImgY - half, sidePx, sidePx);
-        ctx.setLineDash([]);
-      }
-
       ctx.restore();
     }
 
@@ -1000,54 +953,15 @@
       if (currentFileIndex === -1) return;
 
       const rect = canvas.getBoundingClientRect();
-      const clickX = (e.clientX - rect.left - panX) / scale;
-      const clickY = (e.clientY - rect.top - panY) / scale;
-
-      if (currentTool === 'Up_site' || currentTool === 'Down_site') {
-        const ratio = getActivePxPerMm();
-        if (!ratio) {
-          alert('⚠ 尚未標定比例尺！\n請先點擊「📏 畫比例尺線段」校正尺度後，再放置 Up_site / Down_site 方框。');
-          return;
-        }
-        const roiMm = parseFloat(document.getElementById('roi-mm-input').value) || 10;
-        const sidePx = roiMm * ratio;
-        const varietyVal = document.getElementById('meta-variety').value.trim();
-        const repeatVal = document.getElementById('attr-repeat').value.trim() || '1';
-        const plantId = document.getElementById('plant-id-select').value;
-        const rankVal = document.getElementById('rank-select').value;
-        const fname = fileList[currentFileIndex].name;
-
-        checkDuplicateAndConfirm(fname, currentTool, varietyVal, repeatVal, plantId);
-
-        projectData[fname].items.push({
-          type: currentTool,
-          variety: varietyVal,
-          repeat: repeatVal,
-          plantId: plantId,
-          rank: rankVal,
-          roiMm: roiMm,
-          x: Math.max(0, clickX - sidePx / 2),
-          y: Math.max(0, clickY - sidePx / 2),
-          w: sidePx,
-          h: sidePx
-        });
-
-        saveToLocalStorage();
-        renderAnnotationList();
-        renderFileList();
-        draw();
-        return;
-      }
-
-      startX = clickX;
-      startY = clickY;
+      startX = (e.clientX - rect.left - panX) / scale;
+      startY = (e.clientY - rect.top - panY) / scale;
       isDrawing = true;
     });
 
     canvas.addEventListener('mousemove', (e) => {
       const rect = canvas.getBoundingClientRect();
-      mouseImgX = (e.clientX - rect.left - panX) / scale;
-      mouseImgY = (e.clientY - rect.top - panY) / scale;
+      const currX = (e.clientX - rect.left - panX) / scale;
+      const currY = (e.clientY - rect.top - panY) / scale;
 
       if (isPanning && e.buttons) {
         panX = e.clientX - startPanX;
@@ -1058,23 +972,17 @@
 
       if (isDrawing) {
         if (currentTool === 'scale_bar') {
-          currentRect = { x1: startX, y1: startY, x2: mouseImgX, y2: mouseImgY };
+          currentRect = { x1: startX, y1: startY, x2: currX, y2: currY };
         } else {
           currentRect = {
-            x: Math.min(startX, mouseImgX),
-            y: Math.min(startY, mouseImgY),
-            w: Math.abs(mouseImgX - startX),
-            h: Math.abs(mouseImgY - startY)
+            x: Math.min(startX, currX),
+            y: Math.min(startY, currY),
+            w: Math.abs(currX - startX),
+            h: Math.abs(currY - startY)
           };
         }
+        draw();
       }
-      draw();
-    });
-
-    canvas.addEventListener('mouseleave', () => {
-      mouseImgX = null;
-      mouseImgY = null;
-      draw();
     });
 
     canvas.addEventListener('mouseup', () => {
@@ -1132,11 +1040,8 @@
       if (tool === 'scale_bar') {
         hintEl.innerText = '模式：沿著比例尺兩端拖曳畫直線進行尺度校正';
         hintEl.style.color = '#a29bfe';
-      } else if (tool === 'Up_site' || tool === 'Down_site') {
-        hintEl.innerText = `模式：單擊接種中心生成固定 mm ${tool} 方框 + Rank`;
-        hintEl.style.color = '#00e5ff';
       } else if (tool === 'UP_symptom' || tool === 'DOWN_symptom') {
-        hintEl.innerText = '模式：按住左鍵拖曳框選病徵實際範圍';
+        hintEl.innerText = '模式：按住左鍵拖曳框選病徵實際範圍 + 綁定 Rank';
         hintEl.style.color = '#ff4757';
       } else {
         hintEl.innerText = '模式：按住左鍵拖曳框選整片葉片';
@@ -1171,9 +1076,7 @@
         if (b.variety) desc += ` (${b.variety})`;
         if (b.repeat && b.plantId) desc += ` [R${b.repeat}-#${b.plantId}]`;
 
-        if (b.type === 'Up_site' || b.type === 'Down_site') {
-          desc += ` | Rank:<b>${b.rank}</b>`;
-        } else if (b.type === 'UP_symptom' || b.type === 'DOWN_symptom') {
+        if (b.type === 'UP_symptom' || b.type === 'DOWN_symptom') {
           const areaStr = formatAreaText(b.w, b.h, ratio);
           desc += ` | Rank:<b>${b.rank}</b> | <span style="color:#2ed573;">${areaStr}</span>`;
         } else if (b.type === 'scale_bar') {
@@ -1288,7 +1191,7 @@
       });
 
       if (exportedCount > 0) {
-        downloadFile('classes.txt', 'leaf\nUp_site\nDown_site\nUP_symptom\nDOWN_symptom');
+        downloadFile('classes.txt', 'leaf\nUP_symptom\nDOWN_symptom');
       } else {
         alert('尚未繪製任何 YOLO 方框標註');
       }
@@ -1298,8 +1201,7 @@
       const headers = [
         'vendor', 'Variety', 'Treatment', 'Repeat', 'Individual', 'Side', 'DAI', 
         'Rank', 'rank_group', 'Status', 'scale_status', 'px_per_mm', 
-        'site_box_size_mm', 'site_box_size_px', 'Symptom_Area_mm2', 
-        'ROI_Box_px', 'original_filename'
+        'Symptom_Area_px2', 'Symptom_Area_mm2', 'Symptom_Box_px', 'original_filename'
       ];
       let csvRows = [headers.join(',')];
 
@@ -1317,44 +1219,26 @@
             csvRows.push([
               m.vendor, miss.variety || m.variety, m.treatment, miss.repeat, miss.plantId, side, m.dai,
               'NA', 'NA', 'Missing', scaleStatus, ratioStr,
-              'NA', 'NA', 'NA', 'NA', fname
+              'NA', 'NA', 'NA', fname
             ].join(','));
           });
         });
 
-        // 2. 收集本張圖內所有的 (Variety + Repeat + Individual) 組合
-        const keys = new Set();
+        // 2. 輸出病徵範圍框紀錄 (UP_symptom / DOWN_symptom)
         data.items.forEach(b => {
-          if (b.repeat && b.plantId && b.type !== 'leaf') {
-            keys.add(`${b.variety || m.variety}|||${b.repeat}|||${b.plantId}`);
-          }
-        });
+          if (b.type !== 'UP_symptom' && b.type !== 'DOWN_symptom') return;
+          const side = b.type === 'UP_symptom' ? 'Up' : 'Down';
+          const vName = b.variety || m.variety;
+          const rGroup = getRankGroup(b.rank);
+          const areaPx = (b.w * b.h).toFixed(2);
+          const areaMm = ratio ? ((b.w * b.h) / (ratio * ratio)).toFixed(2) : 'NA';
+          const boxStr = `${Math.round(b.x)}_${Math.round(b.y)}_${Math.round(b.w)}x${Math.round(b.h)}`;
 
-        keys.forEach(key => {
-          const [vName, rep, pid] = key.split('|||');
-          ['Up', 'Down'].forEach(side => {
-            const siteType = side === 'Up' ? 'Up_site' : 'Down_site';
-            const sympType = side === 'Up' ? 'UP_symptom' : 'DOWN_symptom';
-
-            const siteBox = data.items.find(b => (b.variety || m.variety) === vName && b.repeat === rep && b.plantId === pid && b.type === siteType);
-            const sympBox = data.items.find(b => (b.variety || m.variety) === vName && b.repeat === rep && b.plantId === pid && b.type === sympType);
-
-            if (siteBox || sympBox) {
-              const rank = siteBox ? siteBox.rank : (sympBox ? sympBox.rank : 'NA');
-              const rGroup = getRankGroup(rank);
-              const boxMm = siteBox ? siteBox.roiMm : 'NA';
-              const boxPx = siteBox ? siteBox.w.toFixed(3) : 'NA';
-              const sympMm = (sympBox && ratio) ? ((sympBox.w * sympBox.h) / (ratio * ratio)).toFixed(2) : 'NA';
-              const targetBox = siteBox || sympBox;
-              const roiStr = `${Math.round(targetBox.x)}_${Math.round(targetBox.y)}_${Math.round(targetBox.w)}x${Math.round(targetBox.h)}`;
-
-              csvRows.push([
-                m.vendor, vName, m.treatment, rep, pid, side, m.dai,
-                rank, rGroup, 'Present', scaleStatus, ratioStr,
-                boxMm, boxPx, sympMm, roiStr, fname
-              ].join(','));
-            }
-          });
+          csvRows.push([
+            m.vendor, vName, m.treatment, b.repeat, b.plantId, side, m.dai,
+            b.rank, rGroup, 'Present', scaleStatus, ratioStr,
+            areaPx, areaMm, boxStr, fname
+          ].join(','));
         });
       });
 

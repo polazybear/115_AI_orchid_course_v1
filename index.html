@@ -1,632 +1,391 @@
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>蝴蝶蘭黃葉病離葉接種影像標註與表現型系統 (Research Edition v12)</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>蝴蝶蘭黃萎病離葉接種病徵標註工具 (v13 Clean Edition)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    :root {
-      --bg-dark: #18181f;
-      --bg-panel: #24242e;
-      --bg-card: #1c1c24;
-      --accent: #4e80ee;
-      --accent-hover: #3b6cd8;
-      --text: #e4e4eb;
-      --text-muted: #9494a8;
-      --border: #3a3a4a;
-      --success: #2ed573;
-      --warning: #ffa502;
-      --danger: #ff4757;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background-color: var(--bg-dark);
-      color: var(--text);
-      display: flex;
-      height: 100vh;
-      overflow: hidden;
-    }
-
-    /* Layout */
-    #sidebar-left {
-      width: 260px;
-      background-color: var(--bg-panel);
-      border-right: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      flex-shrink: 0;
-    }
-    #main-canvas-container {
-      flex: 1;
-      position: relative;
-      background-color: #101014;
-      overflow: hidden;
-      cursor: crosshair;
-    }
-    #sidebar-right {
-      width: 410px;
-      background-color: var(--bg-panel);
-      border-left: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      padding: 10px 12px;
-      gap: 7px;
-      overflow-y: auto;
-      flex-shrink: 0;
-    }
-
-    .section-title {
-      font-size: 0.74rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
-      color: var(--text-muted);
-      margin-bottom: 4px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .card {
-      background-color: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 8px 9px;
-      flex-shrink: 0;
-    }
-    .btn {
-      background-color: var(--accent);
-      color: white;
-      border: none;
-      padding: 7px 10px;
-      border-radius: 4px;
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 0.79rem;
-      transition: background 0.15s;
-    }
-    .btn:hover { background-color: var(--accent-hover); }
-    .btn-secondary { background-color: #3f3f4e; }
-    .btn-secondary:hover { background-color: #4f4f62; }
-    .btn-warning { background-color: #d68910; color: #fff; }
-    .btn-warning:hover { background-color: #b9770e; }
-    .btn-danger { background-color: #c0392b; }
-    .btn-edit { background-color: #2980b9; }
-
-    select, input[type="text"], input[type="number"] {
-      width: 100%;
-      padding: 4px 6px;
-      background-color: #2e2e3b;
-      color: white;
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      font-size: 0.79rem;
-    }
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-    }
-    .grid-3 {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 6px;
-    }
-    label {
-      display: block;
-      font-size: 0.7rem;
-      color: var(--text-muted);
-      margin-bottom: 2px;
-    }
-
-    /* Mock multi-variety chips */
-    #mock-variety-chips {
-      display: none;
-      margin-top: 5px;
-      padding-top: 5px;
-      border-top: 1px dashed var(--border);
-    }
-    .chip-btn {
-      background: #2e2e3b;
-      border: 1px solid var(--accent);
-      color: #a8c7fa;
-      padding: 2px 7px;
-      border-radius: 12px;
-      font-size: 0.7rem;
-      cursor: pointer;
-      margin-right: 4px;
-      margin-top: 3px;
-    }
-    .chip-btn:hover, .chip-btn.active {
-      background: var(--accent);
-      color: white;
-      font-weight: bold;
-    }
-
-    /* File List */
-    #file-list {
-      flex: 1;
-      overflow-y: auto;
-      list-style: none;
-      border-top: 1px solid var(--border);
-    }
-    #file-list li {
-      padding: 7px 10px;
-      font-size: 0.77rem;
-      border-bottom: 1px solid var(--border);
-      cursor: pointer;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    #file-list li:hover { background-color: #2f2f3d; }
-    #file-list li.active { background-color: #363649; border-left: 4px solid var(--accent); }
-    .badge {
-      font-size: 0.65rem;
-      padding: 2px 6px;
-      border-radius: 10px;
-      background: #4a4a5a;
-    }
-    .badge-done { background: #27ae60; }
-
-    /* Tool Selector */
-    .tool-btn {
-      display: block;
-      width: 100%;
-      background: #2e2e3b;
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 7px 6px;
-      border-radius: 4px;
-      cursor: pointer;
-      text-align: center;
-      font-size: 0.76rem;
-      transition: all 0.15s;
-      line-height: 1.25;
-    }
-    .tool-btn.active {
-      border-color: #ff4757;
-      background-color: #3a2d35;
-      color: white;
-      font-weight: bold;
-      box-shadow: inset 0 0 0 1px #ff4757;
-    }
-    .tool-sub {
-      display: block;
-      font-size: 0.64rem;
-      color: #a8a8c0;
-      font-weight: normal;
-      margin-top: 2px;
-    }
-
-    /* Quick size buttons */
-    .size-chip {
-      background: #2e2e3b;
-      border: 1px solid var(--border);
-      color: #e4e4eb;
-      padding: 3px 6px;
-      border-radius: 3px;
-      font-size: 0.68rem;
-      cursor: pointer;
-    }
-    .size-chip:hover {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: white;
-    }
-
-    /* Lists */
-    .item-list {
-      list-style: none;
-      height: 130px;
-      overflow-y: auto;
-      background: #16161d;
-      border-radius: 4px;
-      border: 1px solid var(--border);
-    }
-    .item-list li {
-      padding: 5px 8px;
-      font-size: 0.72rem;
-      border-bottom: 1px solid #262632;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 4px;
-      cursor: pointer;
-    }
-    .item-list li:hover { background-color: #22222c; }
-
-    canvas { position: absolute; top: 0; left: 0; }
-    #info-overlay {
-      position: absolute;
-      bottom: 10px;
-      left: 10px;
-      background: rgba(0, 0, 0, 0.85);
-      padding: 5px 10px;
-      border-radius: 4px;
-      font-size: 0.75rem;
-      pointer-events: none;
-    }
-    #scale-warning-banner {
-      position: absolute;
-      top: 10px;
-      left: 10px;
-      background: rgba(255, 71, 87, 0.94);
-      color: white;
-      padding: 7px 13px;
-      border-radius: 4px;
-      font-size: 0.8rem;
-      font-weight: bold;
-      pointer-events: none;
-      display: none;
-    }
-    #autosave-status {
-      font-size: 0.7rem;
-      color: var(--success);
-      margin-top: 5px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    /* Edit Modal */
-    #edit-modal {
-      display: none;
-      position: fixed;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      background: var(--bg-panel);
-      border: 2px solid var(--accent);
-      border-radius: 8px;
-      padding: 16px;
-      width: 320px;
-      z-index: 1000;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.7);
-    }
+    body { user-select: none; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #18181b; }
+    ::-webkit-scrollbar-thumb { background: #3f3f46; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #52525b; }
+    canvas { image-rendering: auto; }
   </style>
 </head>
-<body>
+<body class="bg-zinc-950 text-zinc-100 h-screen flex overflow-hidden font-sans">
 
-  <!-- 1. 左側：匯入影像與進度管理 -->
-  <div id="sidebar-left">
-    <div style="padding: 10px;">
-      <div class="section-title">1. 匯入影像與進度</div>
-      <input type="file" id="folder-input" webkitdirectory directory multiple style="display:none;">
-      <input type="file" id="json-input" accept=".json" style="display:none;">
+  <!-- 左側欄：檔案與進度管理 -->
+  <aside class="w-72 bg-zinc-900 border-r border-zinc-800 flex flex-col shrink-0">
+    <div class="p-4 border-b border-zinc-800 space-y-2.5">
+      <div class="text-xs font-semibold text-zinc-400 tracking-wider">1. 匯入影像與進度</div>
       
-      <button class="btn" style="width:100%; margin-bottom:5px;" onclick="document.getElementById('folder-input').click()">選擇資料夾 (Variety品系 / Mock)</button>
-      <button class="btn btn-secondary" style="width:100%;" onclick="document.getElementById('json-input').click()">匯入進度 (.json) 接續標註</button>
-      
-      <div id="autosave-status">
-        <span id="save-indicator">● 自動暫存已啟動</span>
-        <button onclick="clearLocalBackup()" style="background:none; border:none; color:#9494a8; text-decoration:underline; cursor:pointer; font-size:0.68rem;">清除暫存</button>
-      </div>
-    </div>
-    <ul id="file-list"></ul>
-  </div>
+      <label class="block w-full text-center py-2.5 px-3 bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium rounded-lg cursor-pointer transition shadow">
+        選擇資料夾 (Variety品系 / Mock)
+        <input type="file" id="folderInput" webkitdirectory directory multiple accept="image/*" class="hidden" />
+      </label>
 
-  <!-- 中間：高解析度互動標註畫布 -->
-  <div id="main-canvas-container">
-    <canvas id="main-canvas"></canvas>
-    <div id="scale-warning-banner">⚠ 尚未標定比例尺！請先點擊右側「📏 畫比例尺線段」完成尺度校正後，再點選病徵生成方框</div>
-    <div id="info-overlay">縮放: <span id="zoom-level">100%</span> | 滾輪縮放，Space+拖曳平移 | <span id="mode-hint" style="color:#ff4757;">模式：畫完比例尺後，單擊病徵中心生成固定邊長方框（Shift+滾輪或拖曳角落可調邊長）</span></div>
-  </div>
+      <label class="block w-full text-center py-2 px-3 bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-200 text-sm font-medium rounded-lg cursor-pointer transition">
+        匯入進度 (.json) 接續標註
+        <input type="file" id="jsonInput" accept=".json" class="hidden" />
+      </label>
 
-  <!-- 右側：試驗欄位、比例尺與病斑標註控制台 -->
-  <div id="sidebar-right">
-    
-    <!-- 2. 試驗欄位對應 -->
-    <div class="card">
-      <div class="section-title">2. 試驗欄位對應 (自動解析路徑與檔名)</div>
-      <div class="grid-2" style="margin-bottom: 5px;">
-        <div>
-          <label>廠商 / 蘭園 (Vendor)</label>
-          <input type="text" id="meta-vendor" placeholder="例: SOGO">
-        </div>
-        <div>
-          <label>目前標註品系 (Variety)</label>
-          <input type="text" id="meta-variety" placeholder="例: F1248 或 355-1">
-        </div>
-      </div>
-      <div class="grid-2">
-        <div>
-          <label>處理 (Treatment)</label>
-          <select id="meta-treatment">
-            <option value="Inoculated">Inoculated</option>
-            <option value="Mock">Mock</option>
-          </select>
-        </div>
-        <div>
-          <label>接種天數 (DAI)</label>
-          <input type="text" id="meta-dai" placeholder="例: 2">
-        </div>
-      </div>
-      <!-- Mock 多品系快速切換列 -->
-      <div id="mock-variety-chips">
-        <span style="font-size:0.68rem; color:#ffa502;">本盤 Mock 包含多品系 (點擊切換目前標註品系)：</span>
-        <div id="chip-container"></div>
+      <div class="flex items-center justify-between pt-1 text-xs">
+        <span id="saveStatus" class="text-emerald-400 flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>
+          自動暫存已啟動
+        </span>
+        <button id="clearStorageBtn" class="text-zinc-500 hover:text-red-400 underline transition">清除暫存</button>
       </div>
     </div>
 
-    <!-- 3. 比例尺標定與方框邊長調整 -->
-    <div class="card" id="scale-and-size-card">
-      <div class="section-title">
-        <span>3. 比例尺標定 & 方框邊長 (mm)</span>
-        <span style="font-size:0.71rem; color:var(--warning);" id="scale-ratio-display">尚未標定比例尺</span>
+    <div class="px-4 py-2 bg-zinc-900/80 border-b border-zinc-800 flex justify-between items-center text-xs text-zinc-400">
+      <span>影像清單</span>
+      <span id="imageCountBadge">0 張</span>
+    </div>
+
+    <div id="fileList" class="flex-1 overflow-y-auto p-2 space-y-1">
+      <div class="text-center text-zinc-500 text-xs py-10">請先選擇包含照片的資料夾</div>
+    </div>
+  </aside>
+
+  <!-- 中央畫布區 -->
+  <main class="flex-1 flex flex-col relative bg-zinc-950 overflow-hidden">
+    <!-- 頂部快捷資訊列 -->
+    <header class="h-11 bg-zinc-900/90 border-b border-zinc-800 px-4 flex items-center justify-between text-xs shrink-0">
+      <div class="flex items-center gap-3 truncate">
+        <span id="currentFileName" class="font-mono text-zinc-200 font-semibold truncate">尚未載入影像</span>
+        <span id="imageResolution" class="text-zinc-500 font-mono"></span>
       </div>
-      <div class="grid-2" style="margin-bottom: 6px;">
-        <div>
-          <label>比例尺實長 (mm)</label>
-          <div style="display:flex; gap:4px; align-items:center;">
-            <input type="number" id="scale-mm-input" value="10" step="1">
-            <button class="tool-btn" style="padding:4px 6px; white-space:nowrap;" data-class="scale_bar" onclick="setTool('scale_bar')">📏 畫比例尺</button>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="fitScreenBtn" class="px-2.5 py-1 bg-zinc-800 hover:bg-zinc-700 rounded text-zinc-300 transition">適應視窗 (R)</button>
+        <button id="undoBtn" class="px-2.5 py-1 bg-zinc-800 hover:bg-zinc-700 rounded text-zinc-300 transition">復原上一步 (Ctrl+Z)</button>
+      </div>
+    </header>
+
+    <!-- Canvas 容器 -->
+    <div id="canvasContainer" class="flex-1 relative overflow-hidden cursor-crosshair">
+      <canvas id="mainCanvas" class="block w-full h-full"></canvas>
+      
+      <!-- 初始提示 -->
+      <div id="emptyState" class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-zinc-600 space-y-2">
+        <svg class="w-12 h-12 opacity-40" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+        </svg>
+        <p class="text-sm">從左側選擇資料夾載入照片，或先匯入 .json 進度檔</p>
+      </div>
+    </div>
+
+    <!-- 底部操作提示列 -->
+    <footer class="h-8 bg-zinc-900 border-t border-zinc-800 px-4 flex items-center justify-between text-xs text-zinc-400 shrink-0">
+      <div>
+        縮放：<span id="zoomLevel" class="text-zinc-200 font-mono">100%</span> | 滾輪縮放，Space+拖曳平移 | 
+        <span id="modeHint" class="text-amber-400">模式：畫完比例尺後，單擊病徵中心生成固定邊長方框（Shift+滾輪或拖曳角落可調邊長）</span>
+      </div>
+      <div class="font-mono text-zinc-500">v13 Clean</div>
+    </footer>
+  </main>
+
+  <!-- 右側欄：實驗參數與標註控制 -->
+  <aside class="w-80 bg-zinc-900 border-l border-zinc-800 flex flex-col shrink-0 overflow-y-auto">
+    <div class="p-3.5 space-y-3.5 flex-1">
+      
+      <!-- 2. 影像 Metadata -->
+      <section class="space-y-2 border-b border-zinc-800 pb-3">
+        <div class="text-xs font-semibold text-zinc-400 tracking-wider">2. 影像實驗資訊 (自動解析/可修改)</div>
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <div>
+            <label class="text-zinc-500 block mb-0.5">廠商 / 來源</label>
+            <input type="text" id="metaVendor" placeholder="例: SOGO" class="w-full bg-zinc-950 border border-zinc-700 rounded px-2 py-1 text-zinc-200 focus:border-blue-500 outline-none" />
+          </div>
+          <div>
+            <label class="text-zinc-500 block mb-0.5">品系 (Variety)</label>
+            <input type="text" id="metaVariety" placeholder="例: F3880" class="w-full bg-zinc-950 border border-zinc-700 rounded px-2 py-1 text-zinc-200 focus:border-blue-500 outline-none" />
+          </div>
+          <div>
+            <label class="text-zinc-500 block mb-0.5">處理 (Treatment)</label>
+            <select id="metaTreatment" class="w-full bg-zinc-950 border border-zinc-700 rounded px-2 py-1 text-zinc-200 focus:border-blue-500 outline-none">
+              <option value="Inoculated">Inoculated (接菌)</option>
+              <option value="Mock">Mock (對照)</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-zinc-500 block mb-0.5">接種天數 (DAI)</label>
+            <input type="text" id="metaDai" placeholder="例: 6" class="w-full bg-zinc-950 border border-zinc-700 rounded px-2 py-1 text-zinc-200 focus:border-blue-500 outline-none" />
           </div>
         </div>
-        <div>
-          <label id="box-size-label" style="color:#00d2d3; font-weight:bold;">預設生成邊長 (mm)</label>
-          <div style="display:flex; gap:4px; align-items:center;">
-            <input type="number" id="box-side-mm" value="10" step="0.5" min="1" oninput="onBoxSideInputChanged()">
-            <span style="font-size:0.72rem;">mm</span>
+      </section>
+
+      <!-- 3. 比例尺與固定方框邊長 -->
+      <section class="space-y-2 border-b border-zinc-800 pb-3">
+        <div class="flex justify-between items-center">
+          <span class="text-xs font-semibold text-zinc-400 tracking-wider">3. 比例尺標定 & 方框邊長 (MM)</span>
+          <span id="scaleStatus" class="text-xs font-medium text-amber-400">尚未標定比例尺</span>
+        </div>
+        
+        <div class="grid grid-cols-2 gap-2 items-end text-xs">
+          <div>
+            <label class="text-zinc-500 block mb-0.5">比例尺實長 (mm)</label>
+            <div class="flex gap-1">
+              <input type="number" id="scaleRealMm" value="10" min="1" step="1" class="w-16 bg-zinc-950 border border-zinc-700 rounded px-2 py-1 text-zinc-200 font-mono" />
+              <button id="drawScaleBtn" class="flex-1 bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 text-zinc-200 rounded px-2 py-1 font-medium transition">
+                📏 畫比例尺
+              </button>
+            </div>
+          </div>
+          <div>
+            <label class="text-emerald-400 block mb-0.5 font-medium">方框邊長 (mm)</label>
+            <div class="flex items-center gap-1">
+              <input type="number" id="boxSizeMm" value="10" min="1" max="100" step="0.5" class="w-full bg-zinc-950 border border-emerald-600/60 rounded px-2 py-1 text-emerald-300 font-mono font-bold" />
+              <span class="text-zinc-400">mm</span>
+            </div>
           </div>
         </div>
-      </div>
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:4px;">
-        <span style="font-size:0.68rem; color:var(--text-muted);">快速設定邊長：</span>
-        <div style="display:flex; gap:3px;">
-          <button class="size-chip" onclick="applyQuickSideMm(5)">5mm</button>
-          <button class="size-chip" onclick="applyQuickSideMm(10)">10mm</button>
-          <button class="size-chip" onclick="applyQuickSideMm(15)">15mm</button>
-          <button class="size-chip" onclick="applyQuickSideMm(20)">20mm</button>
-          <button class="size-chip" onclick="applyQuickSideMm(30)">30mm</button>
-        </div>
-      </div>
-    </div>
 
-    <!-- 4. 單圖多重複、個體編號與 Rank 設定 -->
-    <div class="card">
-      <div class="section-title">4. 標註屬性 (重複 / 個體 / Rank)</div>
-      <div class="grid-3" style="margin-bottom: 6px;">
-        <div>
-          <label>重複 (Repeat)</label>
-          <input type="text" id="attr-repeat" value="1" placeholder="例: 1">
+        <div class="flex items-center justify-between pt-1 text-xs">
+          <span class="text-zinc-500">快速設定邊長：</span>
+          <div class="flex gap-1">
+            <button type="button" class="quick-size px-1.5 py-0.5 bg-zinc-800 hover:bg-zinc-700 rounded text-zinc-300 font-mono" data-mm="5">5mm</button>
+            <button type="button" class="quick-size px-1.5 py-0.5 bg-zinc-800 hover:bg-zinc-700 rounded text-zinc-300 font-mono" data-mm="10">10mm</button>
+            <button type="button" class="quick-size px-1.5 py-0.5 bg-zinc-800 hover:bg-zinc-700 rounded text-zinc-300 font-mono" data-mm="15">15mm</button>
+            <button type="button" class="quick-size px-1.5 py-0.5 bg-zinc-800 hover:bg-zinc-700 rounded text-zinc-300 font-mono" data-mm="20">20mm</button>
+            <button type="button" class="quick-size px-1.5 py-0.5 bg-zinc-800 hover:bg-zinc-700 rounded text-zinc-300 font-mono" data-mm="30">30mm</button>
+          </div>
         </div>
-        <div>
-          <label>個體編號 (ID)</label>
-          <select id="plant-id-select">
-            <option value="1">#1</option>
-          </select>
-        </div>
-        <div>
-          <label>人工 Rank (0–10)</label>
-          <select id="rank-select">
-            <option value="0">0 (no_symptom)</option>
-            <option value="1">1 (mild)</option>
-            <option value="2">2 (mild)</option>
-            <option value="3">3 (mild)</option>
-            <option value="4">4 (moderate)</option>
-            <option value="5">5 (moderate)</option>
-            <option value="6">6 (moderate)</option>
-            <option value="7">7 (severe)</option>
-            <option value="8">8 (severe)</option>
-            <option value="9">9 (severe)</option>
-            <option value="10">10 (severe)</option>
-          </select>
-        </div>
-      </div>
-      <button class="btn btn-warning" style="width:100%; padding:5px;" onclick="markPlantMissing()">＋ 標記目前 [重複 + 個體] 為「缺株 (Missing)」</button>
-    </div>
+      </section>
 
-    <!-- 5. 選擇標註工具 -->
-    <div class="card">
-      <div class="section-title">5. 選擇標註工具 (單擊生成固定框，可調邊長)</div>
-      <div class="grid-2" style="margin-bottom: 6px;">
-        <button class="tool-btn active" data-class="UP_symptom" onclick="setTool('UP_symptom')">
-          🔴 UP 病徵實際範圍
-          <span class="tool-sub">單擊中心生成固定框 (可調邊長)</span>
+      <!-- 4. 標註屬性 -->
+      <section class="space-y-2 border-b border-zinc-800 pb-3">
+        <div class="text-xs font-semibold text-zinc-400 tracking-wider">4. 標註屬性 (重複 / 個體 / RANK)</div>
+        <div class="grid grid-cols-3 gap-1.5 text-xs">
+          <div>
+            <label class="text-zinc-500 block mb-0.5">重複 (Repeat)</label>
+            <input type="text" id="attrRepeat" value="1" class="w-full bg-zinc-950 border border-zinc-700 rounded px-2 py-1 text-zinc-200 font-mono" />
+          </div>
+          <div>
+            <label class="text-zinc-500 block mb-0.5">個體編號 (ID)</label>
+            <select id="attrPlantId" class="w-full bg-zinc-950 border border-zinc-700 rounded px-1.5 py-1 text-zinc-200 font-mono">
+              <option value="1">#1</option>
+              <option value="2">#2</option>
+              <option value="3">#3</option>
+              <option value="4">#4</option>
+              <option value="5">#5</option>
+              <option value="6">#6</option>
+              <option value="7">#7</option>
+              <option value="8">#8</option>
+              <option value="9">#9</option>
+              <option value="10">#10</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-zinc-500 block mb-0.5">人工 Rank (0–10)</label>
+            <select id="attrRank" class="w-full bg-zinc-950 border border-zinc-700 rounded px-1.5 py-1 text-zinc-200">
+              <option value="0">0 (無病徵)</option>
+              <option value="1">1 (黑化<3點)</option>
+              <option value="2">2 (黑化4–7點)</option>
+              <option value="3">3 (黑斑相連)</option>
+              <option value="4">4 (擴展至傷口外)</option>
+              <option value="5">5 (菌絲<3點)</option>
+              <option value="6">6 (菌絲4–7點)</option>
+              <option value="7">7 (菌絲連成一片)</option>
+              <option value="8">8 (開始黃化)</option>
+              <option value="9">9 (黃化達50%)</option>
+              <option value="10">10 (出現紅化)</option>
+            </select>
+          </div>
+        </div>
+        <button id="markMissingBtn" class="w-full py-1.5 px-2 bg-amber-600/90 hover:bg-amber-500 text-white text-xs font-medium rounded transition">
+          + 標記目前 [重複 + 個體] 為「缺株 (Missing)」
         </button>
-        <button class="tool-btn" data-class="DOWN_symptom" onclick="setTool('DOWN_symptom')">
-          🟠 DOWN 病徵實際範圍
-          <span class="tool-sub">單擊中心生成固定框 (可調邊長)</span>
-        </button>
-      </div>
-      <button class="tool-btn" data-class="leaf" onclick="setTool('leaf')">
-        🟢 整片葉片區域 (Leaf ROI - 拖曳框選)
-      </button>
-    </div>
+      </section>
 
-    <!-- 標註清單 -->
-    <div style="flex-shrink: 0;">
-      <div class="section-title">本張影像標註清單 (點選後可調整邊長/屬性)</div>
-      <ul class="item-list" id="annotation-list"></ul>
+      <!-- 5. 選擇標註工具（精簡純病徵框版） -->
+      <section class="space-y-2 border-b border-zinc-800 pb-3">
+        <div class="text-xs font-semibold text-zinc-400 tracking-wider">5. 選擇病徵標註工具 (單擊生成正方形框)</div>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="toolUpBtn" class="tool-btn p-2.5 rounded-lg border text-left transition bg-rose-950/50 border-rose-500 text-rose-200">
+            <div class="text-xs font-bold flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span>
+              UP 病徵實際範圍
+            </div>
+            <div class="text-[10px] text-rose-300/80 mt-0.5">單擊中心生成固定框</div>
+          </button>
+
+          <button id="toolDownBtn" class="tool-btn p-2.5 rounded-lg border text-left transition bg-zinc-950 border-zinc-800 text-zinc-400 hover:border-zinc-700">
+            <div class="text-xs font-bold flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-orange-500 inline-block"></span>
+              DOWN 病徵實際範圍
+            </div>
+            <div class="text-[10px] text-zinc-500 mt-0.5">單擊中心生成固定框</div>
+          </button>
+        </div>
+      </section>
+
+      <!-- 本張影像標註清單 -->
+      <section class="space-y-1.5 flex-1 flex flex-col min-h-[140px]">
+        <div class="flex justify-between items-center text-xs">
+          <span class="font-semibold text-zinc-400">本張影像標註清單 (點選可調邊長/屬性)</span>
+          <span id="itemCountBadge" class="text-zinc-500 font-mono">0 筆</span>
+        </div>
+        <div id="annotationList" class="flex-1 bg-zinc-950 border border-zinc-800 rounded-lg p-1.5 overflow-y-auto space-y-1 max-h-48 text-xs">
+        </div>
+      </section>
     </div>
 
     <!-- 6. 匯出區 -->
-    <div style="margin-top:auto; display:flex; flex-direction:column; gap:5px; flex-shrink: 0;">
-      <button class="btn" onclick="exportCSV()">6. 匯出 Excel/CSV 總表 (含邊長、面積與 Rank)</button>
-      <div class="grid-2">
-        <button class="btn btn-secondary" onclick="exportYOLO()">匯出 YOLO (.txt)</button>
-        <button class="btn btn-secondary" onclick="exportJSON()">下載備份 (.json)</button>
+    <div class="p-3.5 bg-zinc-900 border-t border-zinc-800 space-y-2 shrink-0">
+      <button id="exportCsvBtn" class="w-full py-2.5 px-3 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold rounded-lg shadow transition">
+        6. 匯出 Excel/CSV 總表 (含邊長、面積與 Rank)
+      </button>
+      <div class="grid grid-cols-2 gap-2">
+        <button id="exportYoloBtn" class="py-2 px-2 bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-200 text-xs font-medium rounded-lg transition">
+          匯出 YOLO (.txt)
+        </button>
+        <button id="exportJsonBtn" class="py-2 px-2 bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-200 text-xs font-medium rounded-lg transition">
+          下載備份 (.json)
+        </button>
       </div>
     </div>
-  </div>
-
-  <!-- 編輯標註屬性視窗 -->
-  <div id="edit-modal">
-    <div class="section-title" style="color:white; margin-bottom:10px;">修改標註屬性</div>
-    <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:12px;">
-      <div>
-        <label>品系 (Variety)</label>
-        <input type="text" id="edit-variety">
-      </div>
-      <div>
-        <label>重複 (Repeat)</label>
-        <input type="text" id="edit-repeat">
-      </div>
-      <div>
-        <label>個體編號 (ID)</label>
-        <input type="number" id="edit-plant-id" min="1" max="99">
-      </div>
-      <div id="edit-rank-group">
-        <label>人工 Rank (0–10)</label>
-        <select id="edit-rank">
-          <option value="0">0 (no_symptom)</option>
-          <option value="1">1 (mild)</option>
-          <option value="2">2 (mild)</option>
-          <option value="3">3 (mild)</option>
-          <option value="4">4 (moderate)</option>
-          <option value="5">5 (moderate)</option>
-          <option value="6">6 (moderate)</option>
-          <option value="7">7 (severe)</option>
-          <option value="8">8 (severe)</option>
-          <option value="9">9 (severe)</option>
-          <option value="10">10 (severe)</option>
-        </select>
-      </div>
-    </div>
-    <div class="grid-2">
-      <button class="btn" onclick="saveEditModal()">確認修改</button>
-      <button class="btn btn-secondary" onclick="closeEditModal()">取消</button>
-    </div>
-  </div>
+  </aside>
 
   <script>
-    const STORAGE_KEY = 'orchid_annotator_autosave_v12';
-    let fileList = [];
-    let currentFileIndex = -1;
-    let currentImage = new Image();
-    let currentObjectUrl = null;
-    
-    let projectData = {}; 
-    let currentTool = 'UP_symptom';
-    let globalPxPerMm = null;
+    // ================= 狀態管理 =================
+    const STORAGE_KEY = 'orchid_annotator_v13_data';
+    let imageFiles = [];
+    let currentFileName = null;
+    let currentImage = null;
+    let projectData = {};
+
+    // 操作工具狀態: 'UP_symptom' | 'DOWN_symptom' | 'scale_bar'
+    let activeTool = 'UP_symptom';
     let selectedIndex = -1;
-    let editingIndex = -1;
-    let mouseImgX = null, mouseImgY = null;
-    let defaultBoxSideMm = 10; // 記住使用者設定的預設生成邊長(mm)
 
-    const canvas = document.getElementById('main-canvas');
+    // 畫布視角變換
+    let scale = 1;
+    let offsetX = 0;
+    let offsetY = 0;
+    let isPanning = false;
+    let isSpaceDown = false;
+    let panStartX = 0;
+    let panStartY = 0;
+
+    // 繪製/拖曳/等比例縮放狀態
+    let interactionMode = 'none'; // 'none' | 'drawing_scale' | 'moving' | 'resizing'
+    let activeHandle = null; // 'nw' | 'ne' | 'sw' | 'se'
+    let dragStartImgX = 0;
+    let dragStartImgY = 0;
+    let origBox = null;
+    let tempLine = null;
+
+    // DOM 元素參照
+    const canvas = document.getElementById('mainCanvas');
     const ctx = canvas.getContext('2d');
-    let scale = 1, panX = 0, panY = 0;
-    let isPanning = false, startPanX = 0, startPanY = 0;
+    const container = document.getElementById('canvasContainer');
 
-    // 繪製與調整狀態機: 'none' | 'drawing' | 'resizing' | 'moving'
-    let interactionMode = 'none';
-    let activeHandle = null;
-    let dragStartImgX = 0, dragStartImgY = 0;
-    let initialBoxSnapshot = null;
-    let currentRect = null;
-
-    const CLASS_MAP = {
-      'leaf':         { id: 0, color: '#2ed573', label: 'Leaf' },
-      'UP_symptom':   { id: 1, color: '#ff4757', label: 'UP_Symp' },
-      'DOWN_symptom': { id: 2, color: '#ffa502', label: 'DOWN_Symp' },
-      'scale_bar':    { id: null, color: '#a29bfe', label: 'Scale' }
-    };
-
-    // 同步右側「方框邊長 (mm)」欄位狀態（未選取框時為預設生成邊長；選取框時即時調整該框邊長）
-    function syncBoxSideUI() {
-      const labelEl = document.getElementById('box-size-label');
-      const inputEl = document.getElementById('box-side-mm');
-      const ratio = getActivePxPerMm();
-      const fname = fileList[currentFileIndex]?.name;
-      const items = projectData[fname]?.items || [];
-
-      if (selectedIndex !== -1 && items[selectedIndex] && (items[selectedIndex].type === 'UP_symptom' || items[selectedIndex].type === 'DOWN_symptom')) {
-        const box = items[selectedIndex];
-        labelEl.innerText = '目前選取框邊長 (mm)';
-        labelEl.style.color = '#ffa502';
-        if (ratio) {
-          inputEl.value = (box.w / ratio).toFixed(1);
-        }
-      } else {
-        labelEl.innerText = '預設生成邊長 (mm)';
-        labelEl.style.color = '#00d2d3';
-        inputEl.value = defaultBoxSideMm;
-      }
-    }
-
-    function applyQuickSideMm(mmVal) {
-      document.getElementById('box-side-mm').value = mmVal;
-      onBoxSideInputChanged();
-    }
-
-    function onBoxSideInputChanged() {
-      const val = parseFloat(document.getElementById('box-side-mm').value);
-      if (isNaN(val) || val <= 0) return;
-
-      const ratio = getActivePxPerMm();
-      const fname = fileList[currentFileIndex]?.name;
-      const items = projectData[fname]?.items || [];
-
-      // 若目前有選取病徵框，直接以中心點為基準調整該方框的邊長
-      if (selectedIndex !== -1 && items[selectedIndex] && (items[selectedIndex].type === 'UP_symptom' || items[selectedIndex].type === 'DOWN_symptom')) {
-        if (!ratio) return;
-        const box = items[selectedIndex];
-        const cx = box.x + box.w / 2;
-        const cy = box.y + box.h / 2;
-        const newSidePx = val * ratio;
-        box.w = newSidePx;
-        box.h = newSidePx;
-        box.x = Math.max(0, cx - newSidePx / 2);
-        box.y = Math.max(0, cy - newSidePx / 2);
-        saveToLocalStorage();
-        renderAnnotationList();
-        draw();
-      } else {
-        // 否則更新「下一顆點擊要生成的固定邊長」
-        defaultBoxSideMm = val;
-        draw();
-      }
-    }
-
-    function getRankGroup(rankVal) {
-      const r = Number(rankVal);
-      if (isNaN(r)) return 'NA';
-      if (r === 0) return 'no_symptom';
-      if (r <= 3) return 'mild';
-      if (r <= 6) return 'moderate';
-      return 'severe';
-    }
-
-    function loadFromLocalStorage() {
+    // ================= 初始化與暫存 =================
+    function loadFromStorage() {
       try {
-        const saved = localStorage.getItem(STORAGE_KEY);
+        const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('orchid_annotator_v12_data');
         if (saved) {
           projectData = JSON.parse(saved);
           const count = Object.keys(projectData).length;
           if (count > 0) {
-            document.getElementById('save-indicator').innerText = `● 已從暫存還原 ${count} 張紀錄`;
+            document.getElementById('saveStatus').innerHTML = `
+              <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>
+              已從暫存還原 ${count} 張紀錄
+            `;
           }
         }
-      } catch (e) { console.warn('無法讀取暫存:', e); }
-    }
-
-    function saveToLocalStorage() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(projectData));
-        const now = new Date().toLocaleTimeString('zh-TW', { hour12: false });
-        document.getElementById('save-indicator').innerText = `● 已自動儲存 (${now})`;
       } catch (e) {
-        document.getElementById('save-indicator').innerText = '⚠ 本機空間已滿，請下載 JSON';
-        document.getElementById('save-indicator').style.color = '#ffa502';
+        console.error('讀取暫存失敗:', e);
       }
     }
 
-    function clearLocalBackup() {
-      if (confirm('確定要清空瀏覽器內的自動暫存紀錄嗎？（已下載的 CSV/JSON 不會受影響）')) {
+    function saveToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(projectData));
+        const now = new Date();
+        const timeStr = now.toTimeString().split(' ')[0];
+        document.getElementById('saveStatus').innerHTML = `
+          <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>
+          已自動暫存 (${timeStr})
+        `;
+      } catch (e) {
+        console.warn('LocalStorage 空間已滿，請使用下載備份 (.json)');
+      }
+    }
+
+    document.getElementById('clearStorageBtn').addEventListener('click', () => {
+      if (confirm('確定要清除瀏覽器內的所有標註暫存嗎？建議先下載 .json 備份！')) {
         localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem('orchid_annotator_v12_data');
         projectData = {};
         selectedIndex = -1;
-        syncBoxSideUI();
         renderFileList();
         renderAnnotationList();
         draw();
-        document.getElementById('save-indicator').innerText = '● 暫存已清空';
+        document.getElementById('saveStatus').innerHTML = `
+          <span class="w-2 h-2 rounded-full bg-zinc-500 inline-block"></span>
+          暫存已清除
+        `;
       }
+    });
+
+    // ================= 檔案載入與檔名解析 =================
+    function parseFileNameMeta(filename) {
+      const base = filename.replace(/\.[^/.]+$/, '');
+      const parts = base.split('_');
+      let treatment = 'Inoculated';
+      let dai = '';
+      let variety = '';
+      let vendor = '';
+
+      parts.forEach(p => {
+        if (/^mock$/i.test(p)) treatment = 'Mock';
+        else if (/^inoc/i.test(p)) treatment = 'Inoculated';
+        else if (/^(\d+)dai$/i.test(p)) dai = p.match(/^(\d+)dai$/i)[1];
+        else if (/^[A-Za-z0-9-]+$/.test(p)) variety = p;
+      });
+
+      return { vendor, variety, treatment, dai };
     }
 
-    document.getElementById('json-input').addEventListener('change', (e) => {
+    function ensureImageRecord(filename, imgW = 0, imgH = 0) {
+      if (!projectData[filename]) {
+        projectData[filename] = {
+          items: [],
+          missingPlants: [],
+          imgWidth: imgW,
+          imgHeight: imgH,
+          pxPerMm: null,
+          meta: parseFileNameMeta(filename)
+        };
+      } else {
+        if (imgW > 0) projectData[filename].imgWidth = imgW;
+        if (imgH > 0) projectData[filename].imgHeight = imgH;
+        if (!projectData[filename].meta) {
+          projectData[filename].meta = parseFileNameMeta(filename);
+        }
+        if (!projectData[filename].missingPlants) {
+          projectData[filename].missingPlants = [];
+        }
+      }
+      return projectData[filename];
+    }
+
+    document.getElementById('folderInput').addEventListener('change', (e) => {
+      const files = Array.from(e.target.files).filter(f => /\.(jpe?g|png|webp|bmp)$/i.test(f.name));
+      files.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+      imageFiles = files;
+      document.getElementById('imageCountBadge').textContent = `${imageFiles.length} 張`;
+      renderFileList();
+      if (imageFiles.length > 0) {
+        loadImageByIndex(0);
+      }
+    });
+
+    document.getElementById('jsonInput').addEventListener('change', (e) => {
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
@@ -634,987 +393,786 @@
         try {
           const imported = JSON.parse(ev.target.result);
           projectData = { ...projectData, ...imported };
-          saveToLocalStorage();
+          saveToStorage();
           renderFileList();
-          if (currentFileIndex !== -1) loadFile(currentFileIndex);
+          if (currentFileName && projectData[currentFileName]) {
+            syncMetaInputs();
+            updateScaleDisplay();
+            renderAnnotationList();
+            draw();
+          }
           alert(`成功匯入 ${Object.keys(imported).length} 張影像進度！請選擇對應資料夾繼續標註。`);
-        } catch (err) { alert('JSON 檔案格式錯誤'); }
+        } catch (err) {
+          alert('JSON 格式錯誤，無法匯入！');
+        }
       };
       reader.readAsText(file);
       e.target.value = '';
     });
 
+    function renderFileList() {
+      const listEl = document.getElementById('fileList');
+      if (imageFiles.length === 0) {
+        listEl.innerHTML = `<div class="text-center text-zinc-500 text-xs py-10">請先選擇包含照片的資料夾</div>`;
+        return;
+      }
+
+      listEl.innerHTML = '';
+      imageFiles.forEach((file, idx) => {
+        const rec = projectData[file.name];
+        const validItems = rec ? rec.items.filter(it => it.type !== 'leaf') : [];
+        const hasData = rec && (validItems.length > 0 || (rec.missingPlants && rec.missingPlants.length > 0));
+        const isActive = file.name === currentFileName;
+
+        const btn = document.createElement('button');
+        btn.className = `w-full text-left px-2.5 py-2 rounded-md text-xs flex items-center justify-between gap-2 transition ${
+          isActive ? 'bg-blue-600/20 border border-blue-500/60 text-white' : 'hover:bg-zinc-800/80 text-zinc-300 border border-transparent'
+        }`;
+        btn.innerHTML = `
+          <span class="truncate font-mono">${file.name}</span>
+          ${hasData ? `<span class="shrink-0 px-1.5 py-0.5 text-[10px] rounded bg-emerald-950 text-emerald-400 border border-emerald-700/50">已紀錄 (${validItems.length})</span>` : ''}
+        `;
+        btn.onclick = () => loadImageByIndex(idx);
+        listEl.appendChild(btn);
+      });
+    }
+
+    function loadImageByIndex(idx) {
+      const file = imageFiles[idx];
+      if (!file) return;
+      currentFileName = file.name;
+      selectedIndex = -1;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          currentImage = img;
+          ensureImageRecord(file.name, img.width, img.height);
+          document.getElementById('emptyState').classList.add('hidden');
+          document.getElementById('currentFileName').textContent = file.name;
+          document.getElementById('imageResolution').textContent = `${img.width} × ${img.height} px`;
+          
+          syncMetaInputs();
+          updateScaleDisplay();
+          fitImageToScreen();
+          renderFileList();
+          renderAnnotationList();
+          saveToStorage();
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // ================= Metadata 雙向同步 =================
+    function syncMetaInputs() {
+      if (!currentFileName) return;
+      const rec = ensureImageRecord(currentFileName);
+      document.getElementById('metaVendor').value = rec.meta.vendor || '';
+      document.getElementById('metaVariety').value = rec.meta.variety || '';
+      document.getElementById('metaTreatment').value = rec.meta.treatment || 'Inoculated';
+      document.getElementById('metaDai').value = rec.meta.dai || '';
+    }
+
+    ['metaVendor', 'metaVariety', 'metaTreatment', 'metaDai'].forEach(id => {
+      document.getElementById(id).addEventListener('input', () => {
+        if (!currentFileName) return;
+        const rec = ensureImageRecord(currentFileName);
+        rec.meta.vendor = document.getElementById('metaVendor').value.trim();
+        rec.meta.variety = document.getElementById('metaVariety').value.trim();
+        rec.meta.treatment = document.getElementById('metaTreatment').value;
+        rec.meta.dai = document.getElementById('metaDai').value.trim();
+        saveToStorage();
+        renderAnnotationList();
+        draw();
+      });
+    });
+
+    // ================= 比例尺與方框邊長控制 =================
+    function updateScaleDisplay() {
+      const statusEl = document.getElementById('scaleStatus');
+      if (!currentFileName) {
+        statusEl.textContent = '尚未標定比例尺';
+        statusEl.className = 'text-xs font-medium text-amber-400';
+        return;
+      }
+      const rec = projectData[currentFileName];
+      if (rec && rec.pxPerMm) {
+        statusEl.textContent = `1 mm = ${rec.pxPerMm.toFixed(2)} px`;
+        statusEl.className = 'text-xs font-mono font-semibold text-emerald-400';
+      } else {
+        statusEl.textContent = '尚未標定比例尺';
+        statusEl.className = 'text-xs font-medium text-amber-400';
+      }
+    }
+
+    function applyBoxSizeMm(newMm) {
+      const val = parseFloat(newMm);
+      if (isNaN(val) || val <= 0) return;
+      document.getElementById('boxSizeMm').value = val;
+
+      if (!currentFileName) return;
+      const rec = projectData[currentFileName];
+      if (!rec || !rec.pxPerMm) return;
+
+      if (selectedIndex >= 0 && rec.items[selectedIndex]) {
+        const item = rec.items[selectedIndex];
+        if (item.type === 'UP_symptom' || item.type === 'DOWN_symptom') {
+          const newPx = val * rec.pxPerMm;
+          const cx = item.x + item.w / 2;
+          const cy = item.y + item.h / 2;
+          item.w = newPx;
+          item.h = newPx;
+          item.x = cx - newPx / 2;
+          item.y = cy - newPx / 2;
+          saveToStorage();
+          renderAnnotationList();
+          draw();
+        }
+      }
+    }
+
+    document.getElementById('boxSizeMm').addEventListener('change', (e) => applyBoxSizeMm(e.target.value));
+    document.querySelectorAll('.quick-size').forEach(btn => {
+      btn.addEventListener('click', () => applyBoxSizeMm(btn.dataset.mm));
+    });
+
+    // ================= 工具切換 =================
+    function setTool(tool) {
+      activeTool = tool;
+      const upBtn = document.getElementById('toolUpBtn');
+      const downBtn = document.getElementById('toolDownBtn');
+      const scaleBtn = document.getElementById('drawScaleBtn');
+
+      upBtn.className = 'tool-btn p-2.5 rounded-lg border text-left transition bg-zinc-950 border-zinc-800 text-zinc-400 hover:border-zinc-700';
+      downBtn.className = 'tool-btn p-2.5 rounded-lg border text-left transition bg-zinc-950 border-zinc-800 text-zinc-400 hover:border-zinc-700';
+      scaleBtn.className = 'flex-1 bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 text-zinc-200 rounded px-2 py-1 font-medium transition';
+
+      if (tool === 'UP_symptom') {
+        upBtn.className = 'tool-btn p-2.5 rounded-lg border text-left transition bg-rose-950/50 border-rose-500 text-rose-200';
+      } else if (tool === 'DOWN_symptom') {
+        downBtn.className = 'tool-btn p-2.5 rounded-lg border text-left transition bg-orange-950/50 border-orange-500 text-orange-200';
+      } else if (tool === 'scale_bar') {
+        scaleBtn.className = 'flex-1 bg-cyan-700 border border-cyan-400 text-white rounded px-2 py-1 font-bold transition';
+      }
+    }
+
+    document.getElementById('toolUpBtn').addEventListener('click', () => setTool('UP_symptom'));
+    document.getElementById('toolDownBtn').addEventListener('click', () => setTool('DOWN_symptom'));
+    document.getElementById('drawScaleBtn').addEventListener('click', () => setTool('scale_bar'));
+
+    // 缺株標記
+    document.getElementById('markMissingBtn').addEventListener('click', () => {
+      if (!currentFileName) return alert('請先載入影像！');
+      const rec = ensureImageRecord(currentFileName);
+      const variety = document.getElementById('metaVariety').value.trim() || 'Unknown';
+      const repeat = document.getElementById('attrRepeat').value.trim() || '1';
+      const plantId = document.getElementById('attrPlantId').value;
+
+      const exists = rec.missingPlants.some(m => m.variety === variety && m.repeat === repeat && m.plantId === plantId);
+      if (!exists) {
+        rec.missingPlants.push({ variety, repeat, plantId });
+        saveToStorage();
+        renderAnnotationList();
+        renderFileList();
+      } else {
+        alert(`品系 ${variety} 重複 ${repeat} #${plantId} 已經標記為缺株！`);
+      }
+    });
+
+    // 屬性修改同步至選取中的方框
+    ['attrRepeat', 'attrPlantId', 'attrRank'].forEach(id => {
+      document.getElementById(id).addEventListener('change', () => {
+        if (!currentFileName || selectedIndex < 0) return;
+        const rec = projectData[currentFileName];
+        const item = rec?.items[selectedIndex];
+        if (!item || item.type === 'scale_bar') return;
+
+        item.repeat = document.getElementById('attrRepeat').value.trim() || '1';
+        item.plantId = document.getElementById('attrPlantId').value;
+        item.rank = document.getElementById('attrRank').value;
+        saveToStorage();
+        renderAnnotationList();
+        draw();
+      });
+    });
+
+    // ================= Canvas 座標轉換與視角控制 =================
     function resizeCanvas() {
-      const container = document.getElementById('main-canvas-container');
       canvas.width = container.clientWidth;
       canvas.height = container.clientHeight;
       draw();
     }
     window.addEventListener('resize', resizeCanvas);
-    resizeCanvas();
-    loadFromLocalStorage();
 
-    document.getElementById('folder-input').addEventListener('change', (e) => {
-      const files = Array.from(e.target.files).filter(f => f.type.startsWith('image/'));
-      if (files.length === 0) return;
-
-      if (files.length > 100) {
-        const proceed = confirm(`偵測到 ${files.length} 張影像，一次載入過多照片可能卡頓。\n建議點「取消」並改選單一品系或 Mock 資料夾。確定仍要載入嗎？`);
-        if (!proceed) { e.target.value = ''; return; }
-      }
-
-      fileList = files.map(f => ({
-        file: f,
-        name: f.name,
-        path: f.webkitRelativePath || f.name,
-        parsed: parsePathAndFilename(f.webkitRelativePath || f.name, f.name)
-      }));
-
-      renderFileList();
-      loadFile(0);
-    });
-
-    function parsePathAndFilename(fullPath, filename) {
-      const nameWithoutExt = filename.substring(0, filename.lastIndexOf('.')) || filename;
-      const pathSegments = fullPath.split('/');
-      const parts = nameWithoutExt.split('_');
-
-      let repeatMatch = fullPath.match(/Repeat[_-\s]*(\d+)/i);
-      let repeat = repeatMatch ? repeatMatch[1] : '1';
-
-      let daiMatch = fullPath.match(/(\d+)\s*DAI/i);
-      let dai = daiMatch ? daiMatch[1] : '';
-
-      let isMock = /mock/i.test(fullPath);
-      let treatment = isMock ? 'Mock' : 'Inoculated';
-
-      let vendor = '';
-      let variety = '';
-      let mockVarieties = [];
-      let plants = [];
-
-      if (isMock) {
-        const repIdx = pathSegments.findIndex(s => /Repeat[_-\s]*\d+/i.test(s));
-        if (repIdx > 0) {
-          vendor = pathSegments[repIdx - 1];
-        } else if (!/^mock$/i.test(parts[0])) {
-          vendor = parts[0];
-        }
-
-        mockVarieties = parts.filter(seg => {
-          if (/^mock$/i.test(seg)) return false;
-          if (/^\d+\s*DAI$/i.test(seg)) return false;
-          return true;
-        });
-        variety = mockVarieties[0] || '';
-        plants = [1, 2, 3, 4, 5];
-      } else {
-        vendor = parts[0] || '';
-
-        const middleParts = parts.slice(1).filter(seg => {
-          if (/^\d+\s*DAI$/i.test(seg)) return false;
-          if (/^\d+-\d+$/.test(seg)) return false;
-          if (/^\d+$/.test(seg)) return false;
-          return true;
-        });
-        variety = middleParts.join('_') || '';
-
-        if (!variety && pathSegments.length >= 2) {
-          const parentFolder = pathSegments[pathSegments.length - 2];
-          if (parentFolder.includes('_')) {
-            variety = parentFolder.split('_').slice(1).join('_');
-          }
-        }
-
-        for (let i = parts.length - 1; i >= 1; i--) {
-          const seg = parts[i];
-          if (/^\d+\s*DAI$/i.test(seg)) continue;
-
-          if (seg.includes('-')) {
-            const [start, end] = seg.split('-').map(Number);
-            if (!isNaN(start) && !isNaN(end) && end <= 30) {
-              for (let k = start; k <= end; k++) plants.push(k);
-              break;
-            }
-          } else if (/^\d+$/.test(seg)) {
-            plants = seg.split('').map(n => n === '0' ? 10 : Number(n));
-            break;
-          }
-        }
-      }
-
-      return { vendor, variety, mockVarieties, repeat, dai, treatment, plants };
+    function fitImageToScreen() {
+      if (!currentImage) return;
+      const pad = 24;
+      const scaleX = (canvas.width - pad * 2) / currentImage.width;
+      const scaleY = (canvas.height - pad * 2) / currentImage.height;
+      scale = Math.min(scaleX, scaleY);
+      offsetX = (canvas.width - currentImage.width * scale) / 2;
+      offsetY = (canvas.height - currentImage.height * scale) / 2;
+      document.getElementById('zoomLevel').textContent = `${Math.round(scale * 100)}%`;
+      draw();
     }
 
-    ['meta-vendor', 'meta-variety', 'meta-treatment', 'meta-dai'].forEach(id => {
-      document.getElementById(id).addEventListener('input', () => {
-        if (currentFileIndex === -1) return;
-        const fname = fileList[currentFileIndex].name;
-        if (!projectData[fname]) initFileData(fname);
-        projectData[fname].meta = {
-          vendor: document.getElementById('meta-vendor').value,
-          variety: document.getElementById('meta-variety').value,
-          treatment: document.getElementById('meta-treatment').value,
-          dai: document.getElementById('meta-dai').value
-        };
-        updateMockChipsHighlight();
-        saveToLocalStorage();
-      });
-    });
+    document.getElementById('fitScreenBtn').addEventListener('click', fitImageToScreen);
 
-    function initFileData(fname) {
-      const item = fileList.find(f => f.name === fname);
-      projectData[fname] = {
-        items: [],
-        missingPlants: [],
-        imgWidth: 0,
-        imgHeight: 0,
-        pxPerMm: null,
-        meta: {
-          vendor: item ? item.parsed.vendor : '',
-          variety: item ? item.parsed.variety : '',
-          treatment: item ? item.parsed.treatment : 'Inoculated',
-          dai: item ? item.parsed.dai : ''
-        }
-      };
-    }
-
-    function renderFileList() {
-      const ul = document.getElementById('file-list');
-      ul.innerHTML = '';
-      fileList.forEach((item, index) => {
-        const li = document.createElement('li');
-        li.className = index === currentFileIndex ? 'active' : '';
-        const data = projectData[item.name];
-        const hasData = data && (data.items.length > 0 || data.missingPlants.length > 0);
-        li.innerHTML = `
-          <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:170px;">${item.name}</span>
-          <span class="badge ${hasData ? 'badge-done' : ''}">${hasData ? '已紀錄' : '待處理'}</span>
-        `;
-        li.onclick = () => loadFile(index);
-        ul.appendChild(li);
-      });
-    }
-
-    function updateMockChipsHighlight() {
-      const currentVar = document.getElementById('meta-variety').value;
-      document.querySelectorAll('.chip-btn').forEach(btn => {
-        if (btn.dataset.val === currentVar) btn.classList.add('active');
-        else btn.classList.remove('active');
-      });
-    }
-
-    function loadFile(index) {
-      currentFileIndex = index;
-      selectedIndex = -1;
-      syncBoxSideUI();
-      renderFileList();
-      const item = fileList[index];
-      if (!projectData[item.name]) initFileData(item.name);
-      const currentData = projectData[item.name];
-
-      document.getElementById('meta-vendor').value = currentData.meta.vendor || '';
-      document.getElementById('meta-variety').value = currentData.meta.variety || '';
-      document.getElementById('meta-treatment').value = currentData.meta.treatment || 'Inoculated';
-      document.getElementById('meta-dai').value = currentData.meta.dai || '';
-      if (item.parsed.repeat) document.getElementById('attr-repeat').value = item.parsed.repeat;
-
-      const chipBox = document.getElementById('mock-variety-chips');
-      const chipContainer = document.getElementById('chip-container');
-      chipContainer.innerHTML = '';
-      if (item.parsed.mockVarieties && item.parsed.mockVarieties.length > 0) {
-        chipBox.style.display = 'block';
-        item.parsed.mockVarieties.forEach(v => {
-          const btn = document.createElement('button');
-          btn.className = 'chip-btn';
-          btn.dataset.val = v;
-          btn.innerText = v;
-          btn.onclick = () => {
-            document.getElementById('meta-variety').value = v;
-            projectData[item.name].meta.variety = v;
-            updateMockChipsHighlight();
-            saveToLocalStorage();
-          };
-          chipContainer.appendChild(btn);
-        });
-        updateMockChipsHighlight();
-      } else {
-        chipBox.style.display = 'none';
-      }
-
-      const activeRatio = currentData.pxPerMm || globalPxPerMm;
-      updateScaleDisplay(activeRatio);
-
-      const select = document.getElementById('plant-id-select');
-      select.innerHTML = '';
-      const plantSet = new Set([...item.parsed.plants, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
-      Array.from(plantSet).sort((a, b) => a - b).forEach(p => {
-        const opt = document.createElement('option');
-        opt.value = p;
-        const inFile = item.parsed.plants.includes(p);
-        opt.textContent = inFile ? `#${p} (本圖株號)` : `#${p}`;
-        select.appendChild(opt);
-      });
-      if (item.parsed.plants.length > 0) select.value = item.parsed.plants[0];
-
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '16px sans-serif';
-      ctx.fillText('正在讀取高解析度影像，請稍候...', 40, 60);
-
-      if (currentObjectUrl) URL.revokeObjectURL(currentObjectUrl);
-      currentObjectUrl = URL.createObjectURL(item.file);
-      const img = new Image();
-      img.onload = () => {
-        currentImage = img;
-        projectData[item.name].imgWidth = img.width;
-        projectData[item.name].imgHeight = img.height;
-        saveToLocalStorage();
-
-        resetView();
-        renderAnnotationList();
-        draw();
-      };
-      img.onerror = () => alert('圖片讀取失敗，請確認 Google Drive 資料夾已設為「可離線存取」。');
-      img.src = currentObjectUrl;
-    }
-
-    function updateScaleDisplay(ratio) {
-      const el = document.getElementById('scale-ratio-display');
-      const banner = document.getElementById('scale-warning-banner');
-      if (ratio) {
-        el.innerText = `已標定: ${ratio.toFixed(1)} px/mm`;
-        el.style.color = '#2ed573';
-        banner.style.display = 'none';
-      } else {
-        el.innerText = '尚未標定比例尺';
-        el.style.color = '#ff4757';
-        banner.style.display = currentFileIndex !== -1 ? 'block' : 'none';
-      }
-    }
-
-    function getActivePxPerMm() {
-      if (currentFileIndex === -1) return globalPxPerMm;
-      const fname = fileList[currentFileIndex].name;
-      return projectData[fname]?.pxPerMm || globalPxPerMm;
-    }
-
-    function resetView() {
-      scale = Math.min(canvas.width / currentImage.width, canvas.height / currentImage.height) * 0.9;
-      panX = (canvas.width - currentImage.width * scale) / 2;
-      panY = (canvas.height - currentImage.height * scale) / 2;
-      document.getElementById('zoom-level').innerText = `${Math.round(scale * 100)}%`;
-    }
-
-    function markPlantMissing() {
-      if (currentFileIndex === -1) return;
-      const repeatVal = document.getElementById('attr-repeat').value.trim() || '1';
-      const plantId = document.getElementById('plant-id-select').value;
-      const currentVar = document.getElementById('meta-variety').value.trim();
-      if (!plantId) return alert('請選擇個體編號！');
-
-      const fname = fileList[currentFileIndex].name;
-      const missingList = projectData[fname].missingPlants;
-      const exists = missingList.some(m => m.repeat === repeatVal && m.plantId === plantId && m.variety === currentVar);
-
-      if (!exists) {
-        missingList.push({ repeat: repeatVal, plantId: plantId, variety: currentVar });
-        saveToLocalStorage();
-        renderAnnotationList();
-        renderFileList();
-      } else {
-        alert(`警告：${currentVar} [R${repeatVal}-#${plantId}] 已經標記為缺株！`);
-      }
-    }
-
-    function formatBoxMetrics(w, h, ratio) {
-      if (!ratio) return `${Math.round(w)}×${Math.round(h)} px`;
-      const sideMm = (w / ratio).toFixed(1);
-      const areaMm = ((w * h) / (ratio * ratio)).toFixed(1);
-      return `${sideMm}mm (${areaMm}mm²)`;
-    }
-
-    function getHandles(b) {
-      const mx = b.x + b.w / 2;
-      const my = b.y + b.h / 2;
+    function screenToImage(sx, sy) {
       return {
-        nw: { x: b.x, y: b.y, cursor: 'nwse-resize' },
-        n:  { x: mx,  y: b.y, cursor: 'ns-resize' },
-        ne: { x: b.x + b.w, y: b.y, cursor: 'nesw-resize' },
-        e:  { x: b.x + b.w, y: my,  cursor: 'ew-resize' },
-        se: { x: b.x + b.w, y: b.y + b.h, cursor: 'nwse-resize' },
-        s:  { x: mx,  y: b.y + b.h, cursor: 'ns-resize' },
-        sw: { x: b.x, y: b.y + b.h, cursor: 'nesw-resize' },
-        w:  { x: b.x, y: my,  cursor: 'ew-resize' }
+        x: (sx - offsetX) / scale,
+        y: (sy - offsetY) / scale
       };
     }
 
-    function hitTestBox(imgX, imgY) {
-      const fname = fileList[currentFileIndex]?.name;
-      const items = projectData[fname]?.items || [];
-      const hitRadius = 9 / scale;
+    function imageToScreen(ix, iy) {
+      return {
+        x: ix * scale + offsetX,
+        y: iy * scale + offsetY
+      };
+    }
 
-      if (selectedIndex !== -1 && items[selectedIndex] && items[selectedIndex].type !== 'scale_bar') {
-        const handles = getHandles(items[selectedIndex]);
-        for (const [key, pt] of Object.entries(handles)) {
-          if (Math.hypot(imgX - pt.x, imgY - pt.y) <= hitRadius) {
-            return { index: selectedIndex, mode: 'resizing', handle: key, cursor: pt.cursor };
-          }
+    // 鍵盤快速鍵
+    window.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+      if (e.code === 'Space') {
+        isSpaceDown = true;
+        container.style.cursor = 'grab';
+      } else if (e.key === 'r' || e.key === 'R') {
+        fitImageToScreen();
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+        e.preventDefault();
+        undoLastAction();
+      } else if (e.key === 'Delete' || e.key === 'Backspace') {
+        if (selectedIndex >= 0 && currentFileName) {
+          projectData[currentFileName].items.splice(selectedIndex, 1);
+          selectedIndex = -1;
+          saveToStorage();
+          renderAnnotationList();
+          renderFileList();
+          draw();
+        }
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (e.code === 'Space') {
+        isSpaceDown = false;
+        container.style.cursor = 'crosshair';
+      }
+    });
+
+    function undoLastAction() {
+      if (!currentFileName) return;
+      const rec = projectData[currentFileName];
+      if (!rec || rec.items.length === 0) return;
+      const removed = rec.items.pop();
+      if (removed.type === 'scale_bar') {
+        const anotherScale = rec.items.find(it => it.type === 'scale_bar');
+        rec.pxPerMm = anotherScale ? (Math.hypot(anotherScale.x2 - anotherScale.x1, anotherScale.y2 - anotherScale.y1) / anotherScale.mm) : null;
+        updateScaleDisplay();
+      }
+      selectedIndex = -1;
+      saveToStorage();
+      renderAnnotationList();
+      renderFileList();
+      draw();
+    }
+
+    document.getElementById('undoBtn').addEventListener('click', undoLastAction);
+
+    // 滑鼠滾輪：一般縮放畫布；Shift + 滾輪調整選取方框邊長
+    canvas.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      if (!currentImage) return;
+
+      if (e.shiftKey && selectedIndex >= 0 && currentFileName) {
+        const rec = projectData[currentFileName];
+        const item = rec?.items[selectedIndex];
+        if (item && (item.type === 'UP_symptom' || item.type === 'DOWN_symptom') && rec.pxPerMm) {
+          const currentMm = item.w / rec.pxPerMm;
+          const deltaMm = e.deltaY < 0 ? 0.5 : -0.5;
+          const nextMm = Math.max(1, Math.round((currentMm + deltaMm) * 10) / 10);
+          applyBoxSizeMm(nextMm);
+          return;
         }
       }
 
-      for (let i = items.length - 1; i >= 0; i--) {
-        const b = items[i];
-        if (b.type === 'scale_bar') continue;
-        if (b.type === 'leaf' && currentTool !== 'leaf' && selectedIndex !== i) continue;
+      const rect = canvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+      const zoomFactor = e.deltaY < 0 ? 1.15 : 1 / 1.15;
+      const newScale = Math.min(Math.max(scale * zoomFactor, 0.05), 25);
 
-        if (imgX >= b.x && imgX <= b.x + b.w && imgY >= b.y && imgY <= b.y + b.h) {
-          return { index: i, mode: 'moving', handle: null, cursor: 'move' };
-        }
+      offsetX = mx - (mx - offsetX) * (newScale / scale);
+      offsetY = my - (my - offsetY) * (newScale / scale);
+      scale = newScale;
+
+      document.getElementById('zoomLevel').textContent = `${Math.round(scale * 100)}%`;
+      draw();
+    }, { passive: false });
+
+    // 四角縮放控制點偵測 (僅保留四角等比例縮放)
+    function getCornerHandleAt(sx, sy, box) {
+      const p1 = imageToScreen(box.x, box.y);
+      const p2 = imageToScreen(box.x + box.w, box.y + box.h);
+      const r = 8;
+      const corners = [
+        { name: 'nw', x: p1.x, y: p1.y },
+        { name: 'ne', x: p2.x, y: p1.y },
+        { name: 'sw', x: p1.x, y: p2.y },
+        { name: 'se', x: p2.x, y: p2.y }
+      ];
+      for (const c of corners) {
+        if (Math.hypot(sx - c.x, sy - c.y) <= r) return c.name;
       }
-
       return null;
     }
 
-    function draw() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      if (!currentImage.src) return;
-
-      ctx.save();
-      ctx.translate(panX, panY);
-      ctx.scale(scale, scale);
-      ctx.drawImage(currentImage, 0, 0);
-
-      const fname = fileList[currentFileIndex]?.name;
-      const items = projectData[fname]?.items || [];
-      const ratio = getActivePxPerMm();
-
-      items.forEach((b, idx) => {
-        if (!CLASS_MAP[b.type]) return;
-        const style = CLASS_MAP[b.type];
-        const isSelected = (idx === selectedIndex);
-        ctx.strokeStyle = isSelected ? '#ffffff' : style.color;
-        ctx.fillStyle = style.color;
-        ctx.lineWidth = (isSelected ? 3.5 : 2.5) / scale;
-        
-        if (b.type === 'scale_bar') {
-          ctx.beginPath();
-          ctx.moveTo(b.x1, b.y1);
-          ctx.lineTo(b.x2, b.y2);
-          ctx.stroke();
-          
-          ctx.font = `bold ${13 / scale}px sans-serif`;
-          ctx.fillText(`Scale (${b.mm}mm)`, b.x1, b.y1 - (6 / scale));
-        } else {
-          ctx.strokeRect(b.x, b.y, b.w, b.h);
-          ctx.fillStyle = style.color + (isSelected ? '35' : '15');
-          ctx.fillRect(b.x, b.y, b.w, b.h);
-          
-          ctx.font = `bold ${13 / scale}px sans-serif`;
-          let tag = `${style.label}`;
-          if (b.variety) tag += ` (${b.variety})`;
-          if (b.repeat && b.plantId) tag += ` [R${b.repeat}-#${b.plantId}]`;
-          if (b.rank !== null && b.rank !== undefined) tag += ` Rank:${b.rank}`;
-          if (b.type === 'UP_symptom' || b.type === 'DOWN_symptom') {
-            tag += ` [${formatBoxMetrics(b.w, b.h, ratio)}]`;
-          }
-
-          const textWidth = ctx.measureText(tag).width;
-          const pad = 4 / scale;
-          const labelH = 18 / scale;
-          ctx.fillStyle = 'rgba(0, 0, 0, 0.8)';
-          ctx.fillRect(b.x, b.y - labelH, textWidth + pad * 2, labelH);
-
-          ctx.fillStyle = isSelected ? '#ffffff' : style.color;
-          ctx.fillText(tag, b.x + pad, b.y - (4 / scale));
-
-          if (isSelected) {
-            const handles = getHandles(b);
-            const hSize = 8 / scale;
-            Object.values(handles).forEach(pt => {
-              ctx.fillStyle = '#ffffff';
-              ctx.strokeStyle = '#000000';
-              ctx.lineWidth = 1.5 / scale;
-              ctx.fillRect(pt.x - hSize / 2, pt.y - hSize / 2, hSize, hSize);
-              ctx.strokeRect(pt.x - hSize / 2, pt.y - hSize / 2, hSize, hSize);
-            });
-          }
-        }
-      });
-
-      if (interactionMode === 'drawing' && currentRect) {
-        ctx.strokeStyle = CLASS_MAP[currentTool].color;
-        ctx.lineWidth = 2.5 / scale;
-        if (currentTool === 'scale_bar') {
-          ctx.beginPath();
-          ctx.moveTo(currentRect.x1, currentRect.y1);
-          ctx.lineTo(currentRect.x2, currentRect.y2);
-          ctx.stroke();
-        } else {
-          ctx.strokeRect(currentRect.x, currentRect.y, currentRect.w, currentRect.h);
-        }
-      }
-
-      // 滑鼠跟隨預覽框：只有標定比例尺後，準備單擊生成固定邊長方框時才顯示
-      if ((currentTool === 'UP_symptom' || currentTool === 'DOWN_symptom') && mouseImgX !== null && interactionMode === 'none' && ratio) {
-        const hit = hitTestBox(mouseImgX, mouseImgY);
-        if (!hit) {
-          const sidePx = defaultBoxSideMm * ratio;
-          const half = sidePx / 2;
-          ctx.strokeStyle = CLASS_MAP[currentTool].color;
-          ctx.lineWidth = 2 / scale;
-          ctx.setLineDash([5 / scale, 5 / scale]);
-          ctx.strokeRect(mouseImgX - half, mouseImgY - half, sidePx, sidePx);
-          ctx.setLineDash([]);
-        }
-      }
-
-      ctx.restore();
-    }
-
-    canvas.addEventListener('wheel', (e) => {
-      e.preventDefault();
-      const fname = fileList[currentFileIndex]?.name;
-      const items = projectData[fname]?.items || [];
-
-      // 按住 Shift + 滾動滾輪：等比例調整目前選取方框的邊長
-      if (e.shiftKey && selectedIndex !== -1 && items[selectedIndex] && (items[selectedIndex].type === 'UP_symptom' || items[selectedIndex].type === 'DOWN_symptom')) {
-        const ratio = getActivePxPerMm();
-        const box = items[selectedIndex];
-        const stepPx = ratio ? (0.5 * ratio) : 5; // 每次滾動增減 0.5 mm
-        const delta = e.deltaY < 0 ? stepPx : -stepPx;
-        const newSide = Math.max(10, box.w + delta);
-        const cx = box.x + box.w / 2;
-        const cy = box.y + box.h / 2;
-        box.w = newSide;
-        box.h = newSide;
-        box.x = Math.max(0, cx - newSide / 2);
-        box.y = Math.max(0, cy - newSide / 2);
-        syncBoxSideUI();
-        saveToLocalStorage();
-        renderAnnotationList();
-        draw();
-        return;
-      }
-
-      const zoomFactor = e.deltaY < 0 ? 1.12 : 0.88;
-      const mouseX = e.clientX - canvas.offsetLeft;
-      const mouseY = e.clientY - canvas.offsetTop;
-      panX = mouseX - (mouseX - panX) * zoomFactor;
-      panY = mouseY - (mouseY - panY) * zoomFactor;
-      scale *= zoomFactor;
-      document.getElementById('zoom-level').innerText = `${Math.round(scale * 100)}%`;
-      draw();
-    });
-
-    window.addEventListener('keydown', (e) => {
-      if (e.code === 'Space') isPanning = true;
-      if ((e.key === 'Delete' || e.key === 'Backspace') && selectedIndex !== -1 && document.activeElement.tagName !== 'INPUT') {
-        deleteItem(selectedIndex);
-      }
-    });
-    window.addEventListener('keyup', (e) => { if (e.code === 'Space') isPanning = false; });
-
-    function checkDuplicateAndConfirm(fname, type, varietyVal, repeatVal, plantId) {
-      if (type === 'scale_bar' || type === 'leaf') return true;
-      const existingIdx = projectData[fname].items.findIndex(
-        it => it.type === type && it.variety === varietyVal && it.repeat === repeatVal && it.plantId === plantId
-      );
-      if (existingIdx !== -1) {
-        const overwrite = confirm(
-          `⚠ 重複標註警告：\n品系 ${varietyVal} [R${repeatVal}-#${plantId}] 已經有「${CLASS_MAP[type].label}」紀錄！\n\n按「確定」將覆蓋舊紀錄；按「取消」則保留兩筆。`
-        );
-        if (overwrite) {
-          projectData[fname].items.splice(existingIdx, 1);
-          if (selectedIndex === existingIdx) selectedIndex = -1;
-        }
-      }
-      return true;
-    }
-
     canvas.addEventListener('mousedown', (e) => {
-      if (e.button === 1 || isPanning) {
+      if (!currentImage || !currentFileName) return;
+      const rect = canvas.getBoundingClientRect();
+      const sx = e.clientX - rect.left;
+      const sy = e.clientY - rect.top;
+
+      if (isSpaceDown || e.button === 1) {
         isPanning = true;
-        startPanX = e.clientX - panX;
-        startPanY = e.clientY - panY;
+        panStartX = sx - offsetX;
+        panStartY = sy - offsetY;
+        container.style.cursor = 'grabbing';
         return;
       }
-      if (currentFileIndex === -1) return;
 
-      const rect = canvas.getBoundingClientRect();
-      const clickX = (e.clientX - rect.left - panX) / scale;
-      const clickY = (e.clientY - rect.top - panY) / scale;
-      const fname = fileList[currentFileIndex].name;
+      if (e.button !== 0) return;
+      const imgPt = screenToImage(sx, sy);
+      const rec = ensureImageRecord(currentFileName);
 
-      // 1. 檢查是否點到現有框的控制點或框體
-      if (currentTool !== 'scale_bar') {
-        const hit = hitTestBox(clickX, clickY);
-        if (hit) {
-          selectedIndex = hit.index;
-          interactionMode = hit.mode;
-          activeHandle = hit.handle;
-          dragStartImgX = clickX;
-          dragStartImgY = clickY;
-          initialBoxSnapshot = { ...projectData[fname].items[selectedIndex] };
-          syncBoxSideUI();
+      // 1. 檢查是否點中已選取方框的四角控制點
+      if (selectedIndex >= 0 && rec.items[selectedIndex]) {
+        const sel = rec.items[selectedIndex];
+        if (sel.type === 'UP_symptom' || sel.type === 'DOWN_symptom') {
+          const handle = getCornerHandleAt(sx, sy, sel);
+          if (handle) {
+            interactionMode = 'resizing';
+            activeHandle = handle;
+            dragStartImgX = imgPt.x;
+            dragStartImgY = imgPt.y;
+            origBox = { ...sel };
+            return;
+          }
+        }
+      }
+
+      // 2. 檢查是否點中既有病徵框內部以進行移動或選取
+      for (let i = rec.items.length - 1; i >= 0; i--) {
+        const it = rec.items[i];
+        if (it.type !== 'UP_symptom' && it.type !== 'DOWN_symptom') continue;
+        if (imgPt.x >= it.x && imgPt.x <= it.x + it.w && imgPt.y >= it.y && imgPt.y <= it.y + it.h) {
+          selectedIndex = i;
+          interactionMode = 'moving';
+          dragStartImgX = imgPt.x;
+          dragStartImgY = imgPt.y;
+          origBox = { ...it };
+          syncSelectedBoxToInputs(it);
           renderAnnotationList();
           draw();
           return;
         }
       }
 
-      // 2. 若為病徵工具且點在空白處：必須先標定比例尺，才能按設定邊長(mm)生成固定方框
-      if (currentTool === 'UP_symptom' || currentTool === 'DOWN_symptom') {
-        const ratio = getActivePxPerMm();
-        if (!ratio) {
-          alert('⚠ 尚未標定比例尺！\n請先點擊右側「📏 畫比例尺」並沿著影像中的比例尺畫出線段後，再點擊病徵生成固定邊長方框。');
-          return;
-        }
-
-        const sidePx = defaultBoxSideMm * ratio;
-        const varietyVal = document.getElementById('meta-variety').value.trim();
-        const repeatVal = document.getElementById('attr-repeat').value.trim() || '1';
-        const plantId = document.getElementById('plant-id-select').value;
-        const rankVal = document.getElementById('rank-select').value;
-
-        checkDuplicateAndConfirm(fname, currentTool, varietyVal, repeatVal, plantId);
-
-        const newItem = {
-          type: currentTool,
-          variety: varietyVal,
-          repeat: repeatVal,
-          plantId: plantId,
-          rank: rankVal,
-          x: Math.max(0, clickX - sidePx / 2),
-          y: Math.max(0, clickY - sidePx / 2),
-          w: sidePx,
-          h: sidePx
-        };
-
-        projectData[fname].items.push(newItem);
-        selectedIndex = projectData[fname].items.length - 1;
-
-        interactionMode = 'moving';
-        dragStartImgX = clickX;
-        dragStartImgY = clickY;
-        initialBoxSnapshot = { ...newItem };
-
-        syncBoxSideUI();
-        saveToLocalStorage();
-        renderAnnotationList();
-        renderFileList();
-        draw();
+      // 3. 比例尺繪製模式
+      if (activeTool === 'scale_bar') {
+        interactionMode = 'drawing_scale';
+        tempLine = { x1: imgPt.x, y1: imgPt.y, x2: imgPt.x, y2: imgPt.y };
         return;
       }
 
-      // 3. 比例尺 (scale_bar) 或 整片葉片 (leaf)
-      selectedIndex = -1;
-      syncBoxSideUI();
-      dragStartImgX = clickX;
-      dragStartImgY = clickY;
-      interactionMode = 'drawing';
+      // 4. 單擊病徵中心直接生成固定邊長正方形框
+      if (!rec.pxPerMm) {
+        alert('請先點擊右側「📏 畫比例尺」標定比例尺，才能依據實際 mm 尺寸生成固定方框！');
+        return;
+      }
+
+      const sizeMm = parseFloat(document.getElementById('boxSizeMm').value) || 10;
+      const sidePx = sizeMm * rec.pxPerMm;
+      const newBox = {
+        type: activeTool,
+        variety: document.getElementById('metaVariety').value.trim() || 'Unknown',
+        repeat: document.getElementById('attrRepeat').value.trim() || '1',
+        plantId: document.getElementById('attrPlantId').value,
+        rank: document.getElementById('attrRank').value,
+        x: imgPt.x - sidePx / 2,
+        y: imgPt.y - sidePx / 2,
+        w: sidePx,
+        h: sidePx
+      };
+
+      rec.items.push(newBox);
+      selectedIndex = rec.items.length - 1;
+      saveToStorage();
       renderAnnotationList();
+      renderFileList();
+      draw();
     });
 
     canvas.addEventListener('mousemove', (e) => {
+      if (!currentImage) return;
       const rect = canvas.getBoundingClientRect();
-      mouseImgX = (e.clientX - rect.left - panX) / scale;
-      mouseImgY = (e.clientY - rect.top - panY) / scale;
+      const sx = e.clientX - rect.left;
+      const sy = e.clientY - rect.top;
 
-      if (isPanning && e.buttons) {
-        panX = e.clientX - startPanX;
-        panY = e.clientY - startPanY;
+      if (isPanning) {
+        offsetX = sx - panStartX;
+        offsetY = sy - panStartY;
         draw();
         return;
       }
 
-      const fname = fileList[currentFileIndex]?.name;
+      const imgPt = screenToImage(sx, sy);
+      const rec = projectData[currentFileName];
 
-      // 拖曳角落控制點時維持正方形等比例縮放（拖曳四邊中點則可單向微調）
-      if (interactionMode === 'resizing' && selectedIndex !== -1 && fname) {
-        const box = projectData[fname].items[selectedIndex];
-        const dx = mouseImgX - dragStartImgX;
-        const dy = mouseImgY - dragStartImgY;
-        const minSize = 8;
-
-        let newX = initialBoxSnapshot.x;
-        let newY = initialBoxSnapshot.y;
-        let newW = initialBoxSnapshot.w;
-        let newH = initialBoxSnapshot.h;
-
-        if (activeHandle.length === 2) {
-          // 四角控制點：保持正方形等比例縮放邊長
-          let delta = Math.abs(dx) > Math.abs(dy) ? dx : dy;
-          if (activeHandle === 'nw') {
-            delta = Math.min(dx, dy);
-            newW = Math.max(minSize, initialBoxSnapshot.w - delta);
-            newH = newW;
-            newX = initialBoxSnapshot.x + (initialBoxSnapshot.w - newW);
-            newY = initialBoxSnapshot.y + (initialBoxSnapshot.h - newH);
-          } else if (activeHandle === 'ne') {
-            delta = Math.max(dx, -dy);
-            newW = Math.max(minSize, initialBoxSnapshot.w + delta);
-            newH = newW;
-            newY = initialBoxSnapshot.y + (initialBoxSnapshot.h - newH);
-          } else if (activeHandle === 'se') {
-            delta = Math.max(dx, dy);
-            newW = Math.max(minSize, initialBoxSnapshot.w + delta);
-            newH = newW;
-          } else if (activeHandle === 'sw') {
-            delta = Math.max(-dx, dy);
-            newW = Math.max(minSize, initialBoxSnapshot.w + delta);
-            newH = newW;
-            newX = initialBoxSnapshot.x + (initialBoxSnapshot.w - newW);
-          }
-        } else {
-          // 四邊中點控制點：單向調整
-          if (activeHandle === 'e') newW = Math.max(minSize, initialBoxSnapshot.w + dx);
-          if (activeHandle === 's') newH = Math.max(minSize, initialBoxSnapshot.h + dy);
-          if (activeHandle === 'w') {
-            const clampedDx = Math.min(dx, initialBoxSnapshot.w - minSize);
-            newX = initialBoxSnapshot.x + clampedDx;
-            newW = initialBoxSnapshot.w - clampedDx;
-          }
-          if (activeHandle === 'n') {
-            const clampedDy = Math.min(dy, initialBoxSnapshot.h - minSize);
-            newY = initialBoxSnapshot.y + clampedDy;
-            newH = initialBoxSnapshot.h - clampedDy;
-          }
-        }
-
-        box.x = newX;
-        box.y = newY;
-        box.w = newW;
-        box.h = newH;
-        syncBoxSideUI();
+      if (interactionMode === 'drawing_scale' && tempLine) {
+        tempLine.x2 = imgPt.x;
+        tempLine.y2 = imgPt.y;
         draw();
-        return;
-      }
-
-      if (interactionMode === 'moving' && selectedIndex !== -1 && fname) {
-        const box = projectData[fname].items[selectedIndex];
-        const dx = mouseImgX - dragStartImgX;
-        const dy = mouseImgY - dragStartImgY;
-        box.x = Math.max(0, initialBoxSnapshot.x + dx);
-        box.y = Math.max(0, initialBoxSnapshot.y + dy);
+      } else if (interactionMode === 'moving' && selectedIndex >= 0 && origBox) {
+        const it = rec.items[selectedIndex];
+        it.x = origBox.x + (imgPt.x - dragStartImgX);
+        it.y = origBox.y + (imgPt.y - dragStartImgY);
         draw();
-        return;
-      }
+      } else if (interactionMode === 'resizing' && selectedIndex >= 0 && origBox) {
+        const it = rec.items[selectedIndex];
+        // 維持標準正方形：以對角頂點為錨點進行等比例縮放
+        let anchorX, anchorY;
+        if (activeHandle === 'se') { anchorX = origBox.x; anchorY = origBox.y; }
+        else if (activeHandle === 'sw') { anchorX = origBox.x + origBox.w; anchorY = origBox.y; }
+        else if (activeHandle === 'ne') { anchorX = origBox.x; anchorY = origBox.y + origBox.h; }
+        else if (activeHandle === 'nw') { anchorX = origBox.x + origBox.w; anchorY = origBox.y + origBox.h; }
 
-      if (interactionMode === 'drawing') {
-        if (currentTool === 'scale_bar') {
-          currentRect = { x1: dragStartImgX, y1: dragStartImgY, x2: mouseImgX, y2: mouseImgY };
-        } else {
-          currentRect = {
-            x: Math.min(dragStartImgX, mouseImgX),
-            y: Math.min(dragStartImgY, mouseImgY),
-            w: Math.abs(mouseImgX - dragStartImgX),
-            h: Math.abs(mouseImgY - dragStartImgY)
-          };
+        const side = Math.max(10, Math.max(Math.abs(imgPt.x - anchorX), Math.abs(imgPt.y - anchorY)));
+        it.w = side;
+        it.h = side;
+        it.x = imgPt.x >= anchorX ? anchorX : anchorX - side;
+        it.y = imgPt.y >= anchorY ? anchorY : anchorY - side;
+
+        if (rec.pxPerMm) {
+          document.getElementById('boxSizeMm').value = (side / rec.pxPerMm).toFixed(1);
         }
         draw();
-        return;
       }
-
-      if (currentFileIndex !== -1 && currentTool !== 'scale_bar') {
-        const hit = hitTestBox(mouseImgX, mouseImgY);
-        canvas.style.cursor = hit ? hit.cursor : 'crosshair';
-      } else {
-        canvas.style.cursor = 'crosshair';
-      }
-
-      draw();
-    });
-
-    canvas.addEventListener('mouseleave', () => {
-      mouseImgX = null;
-      mouseImgY = null;
-      draw();
     });
 
     canvas.addEventListener('mouseup', () => {
-      if (interactionMode === 'resizing' || interactionMode === 'moving') {
-        saveToLocalStorage();
-        renderAnnotationList();
-      } else if (interactionMode === 'drawing' && currentRect) {
-        const isValid = currentTool === 'scale_bar' 
-          ? Math.hypot(currentRect.x2 - currentRect.x1, currentRect.y2 - currentRect.y1) > 5
-          : (currentRect.w > 4 && currentRect.h > 4);
+      if (isPanning) {
+        isPanning = false;
+        container.style.cursor = isSpaceDown ? 'grab' : 'crosshair';
+        return;
+      }
 
-        if (isValid) {
-          const varietyVal = document.getElementById('meta-variety').value.trim();
-          const repeatVal = document.getElementById('attr-repeat').value.trim() || '1';
-          const plantId = document.getElementById('plant-id-select').value;
-          const mmVal = parseFloat(document.getElementById('scale-mm-input').value) || 10;
-          const fname = fileList[currentFileIndex].name;
-
-          const newItem = {
-            type: currentTool,
-            variety: currentTool === 'scale_bar' ? null : varietyVal,
-            repeat: currentTool === 'scale_bar' ? null : repeatVal,
-            plantId: currentTool === 'scale_bar' ? null : plantId,
-            rank: null,
-            mm: currentTool === 'scale_bar' ? mmVal : null,
-            ...currentRect
-          };
-
-          projectData[fname].items.push(newItem);
-
-          if (currentTool === 'scale_bar') {
-            const pxLength = Math.hypot(newItem.x2 - newItem.x1, newItem.y2 - newItem.y1);
-            const ratio = pxLength / mmVal;
-            projectData[fname].pxPerMm = ratio;
-            globalPxPerMm = ratio;
-            updateScaleDisplay(ratio);
-            // 畫完比例尺後自動切回 UP_symptom，讓您立刻可以直接點擊病徵生成方框
-            setTool('UP_symptom');
-          }
-
-          saveToLocalStorage();
+      if (interactionMode === 'drawing_scale' && tempLine && currentFileName) {
+        const distPx = Math.hypot(tempLine.x2 - tempLine.x1, tempLine.y2 - tempLine.y1);
+        if (distPx > 5) {
+          const rec = ensureImageRecord(currentFileName);
+          const realMm = parseFloat(document.getElementById('scaleRealMm').value) || 10;
+          rec.items = rec.items.filter(it => it.type !== 'scale_bar');
+          rec.items.unshift({
+            type: 'scale_bar',
+            mm: realMm,
+            x1: tempLine.x1,
+            y1: tempLine.y1,
+            x2: tempLine.x2,
+            y2: tempLine.y2
+          });
+          rec.pxPerMm = distPx / realMm;
+          updateScaleDisplay();
+          setTool('UP_symptom');
+          saveToStorage();
           renderAnnotationList();
           renderFileList();
         }
+        tempLine = null;
+      } else if (interactionMode === 'moving' || interactionMode === 'resizing') {
+        saveToStorage();
+        renderAnnotationList();
       }
 
       interactionMode = 'none';
       activeHandle = null;
-      initialBoxSnapshot = null;
-      currentRect = null;
+      origBox = null;
       draw();
     });
 
-    function setTool(tool) {
-      currentTool = tool;
-      document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
-      const btn = document.querySelector(`[data-class="${tool}"]`);
-      if (btn) btn.classList.add('active');
-
-      const hintEl = document.getElementById('mode-hint');
-      if (tool === 'scale_bar') {
-        hintEl.innerText = '模式：沿著比例尺兩端拖曳畫直線進行尺度校正（畫完自動切回病徵框工具）';
-        hintEl.style.color = '#a29bfe';
-      } else if (tool === 'UP_symptom' || tool === 'DOWN_symptom') {
-        hintEl.innerText = '模式：單擊病徵中心生成固定邊長方框（可直接改右側邊長、Shift+滾輪或拖曳白點調整）';
-        hintEl.style.color = '#ff4757';
-      } else {
-        hintEl.innerText = '模式：按住左鍵拖曳框選整片葉片';
-        hintEl.style.color = '#2ed573';
+    function syncSelectedBoxToInputs(item) {
+      if (!currentFileName) return;
+      const rec = projectData[currentFileName];
+      if (rec && rec.pxPerMm && item.w) {
+        document.getElementById('boxSizeMm').value = (item.w / rec.pxPerMm).toFixed(1);
       }
-      draw();
+      if (item.repeat) document.getElementById('attrRepeat').value = item.repeat;
+      if (item.plantId) document.getElementById('attrPlantId').value = item.plantId;
+      if (item.rank !== undefined && item.rank !== null) document.getElementById('attrRank').value = item.rank;
     }
 
+    // ================= 繪圖渲染 =================
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (!currentImage) return;
+
+      ctx.save();
+      ctx.translate(offsetX, offsetY);
+      ctx.scale(scale, scale);
+      ctx.drawImage(currentImage, 0, 0);
+
+      const rec = projectData[currentFileName];
+      if (rec && rec.items) {
+        rec.items.forEach((it, idx) => {
+          // 自動隱藏舊 JSON 裡殘留的 leaf 框，保持畫面乾淨
+          if (it.type === 'leaf') return;
+
+          if (it.type === 'scale_bar') {
+            ctx.strokeStyle = '#06b6d4';
+            ctx.lineWidth = 3 / scale;
+            ctx.beginPath();
+            ctx.moveTo(it.x1, it.y1);
+            ctx.lineTo(it.x2, it.y2);
+            ctx.stroke();
+
+            ctx.fillStyle = '#06b6d4';
+            ctx.font = `bold ${14 / scale}px sans-serif`;
+            ctx.fillText(`${it.mm} mm`, it.x1, it.y1 - 8 / scale);
+            return;
+          }
+
+          const isSelected = idx === selectedIndex;
+          const color = it.type === 'UP_symptom' ? '#f43f5e' : '#f97316';
+          ctx.strokeStyle = isSelected ? '#38bdf8' : color;
+          ctx.lineWidth = (isSelected ? 3 : 2) / scale;
+          ctx.strokeRect(it.x, it.y, it.w, it.h);
+
+          ctx.fillStyle = isSelected ? 'rgba(56, 189, 248, 0.15)' : (it.type === 'UP_symptom' ? 'rgba(244, 63, 94, 0.12)' : 'rgba(249, 115, 22, 0.12)');
+          ctx.fillRect(it.x, it.y, it.w, it.h);
+
+          // 標籤文字
+          const sideMm = rec.pxPerMm ? (it.w / rec.pxPerMm).toFixed(1) + 'mm' : '';
+          const tag = `${it.type === 'UP_symptom' ? 'UP' : 'DOWN'} #${it.plantId} R${it.rank} (${sideMm})`;
+          ctx.font = `bold ${12 / scale}px sans-serif`;
+          const textW = ctx.measureText(tag).width;
+          ctx.fillStyle = isSelected ? '#0284c7' : color;
+          ctx.fillRect(it.x, it.y - 18 / scale, textW + 8 / scale, 18 / scale);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillText(tag, it.x + 4 / scale, it.y - 4 / scale);
+
+          // 選取時繪製四角控制點
+          if (isSelected) {
+            const r = 5 / scale;
+            ctx.fillStyle = '#38bdf8';
+            [
+              [it.x, it.y],
+              [it.x + it.w, it.y],
+              [it.x, it.y + it.h],
+              [it.x + it.w, it.y + it.h]
+            ].forEach(([cx, cy]) => {
+              ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+            });
+          }
+        });
+      }
+
+      if (tempLine) {
+        ctx.strokeStyle = '#22d3ee';
+        ctx.lineWidth = 3 / scale;
+        ctx.setLineDash([6 / scale, 4 / scale]);
+        ctx.beginPath();
+        ctx.moveTo(tempLine.x1, tempLine.y1);
+        ctx.lineTo(tempLine.x2, tempLine.y2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      ctx.restore();
+    }
+
+    // ================= 右側清單渲染 =================
     function renderAnnotationList() {
-      const ul = document.getElementById('annotation-list');
-      ul.innerHTML = '';
-      const fname = fileList[currentFileIndex]?.name;
-      if (!fname || !projectData[fname]) return;
-      const ratio = getActivePxPerMm();
+      const listEl = document.getElementById('annotationList');
+      const badgeEl = document.getElementById('itemCountBadge');
+      if (!currentFileName || !projectData[currentFileName]) {
+        listEl.innerHTML = '';
+        badgeEl.textContent = '0 筆';
+        return;
+      }
 
-      projectData[fname].missingPlants.forEach((m, idx) => {
-        const li = document.createElement('li');
-        li.style.color = '#ffa502';
-        li.innerHTML = `
-          <span>[缺株 Missing] ${m.variety || ''} [R${m.repeat}-#${m.plantId}]</span>
-          <button class="btn btn-danger" style="padding:2px 6px; font-size:0.65rem;" onclick="removeMissing(${idx})">刪除</button>
+      const rec = projectData[currentFileName];
+      const visibleItems = rec.items
+        .map((it, originalIdx) => ({ it, originalIdx }))
+        .filter(({ it }) => it.type !== 'leaf');
+
+      badgeEl.textContent = `${visibleItems.length} 筆`;
+      listEl.innerHTML = '';
+
+      // 缺株列表
+      (rec.missingPlants || []).forEach((m, mIdx) => {
+        const div = document.createElement('div');
+        div.className = 'flex items-center justify-between px-2 py-1 rounded bg-amber-950/40 border border-amber-700/40 text-amber-300';
+        div.innerHTML = `
+          <span>[缺株] ${m.variety} Rep${m.repeat} #${m.plantId}</span>
+          <button class="text-amber-400 hover:text-red-400 font-bold px-1">×</button>
         `;
-        ul.appendChild(li);
+        div.querySelector('button').onclick = () => {
+          rec.missingPlants.splice(mIdx, 1);
+          saveToStorage();
+          renderAnnotationList();
+          renderFileList();
+        };
+        listEl.appendChild(div);
       });
 
-      projectData[fname].items.forEach((b, idx) => {
-        if (!CLASS_MAP[b.type]) return;
-        const li = document.createElement('li');
-        if (idx === selectedIndex) li.style.backgroundColor = '#2e2e42';
+      visibleItems.forEach(({ it, originalIdx }) => {
+        const div = document.createElement('div');
+        const isSel = originalIdx === selectedIndex;
+        div.className = `flex items-center justify-between px-2 py-1.5 rounded cursor-pointer border transition ${
+          isSel ? 'bg-sky-950/60 border-sky-500 text-white' : 'bg-zinc-900 border-zinc-800 text-zinc-300 hover:bg-zinc-800'
+        }`;
 
-        let desc = `<b>${CLASS_MAP[b.type].label}</b>`;
-        if (b.variety) desc += ` (${b.variety})`;
-        if (b.repeat && b.plantId) desc += ` [R${b.repeat}-#${b.plantId}]`;
-
-        if (b.type === 'UP_symptom' || b.type === 'DOWN_symptom') {
-          const metricsStr = formatBoxMetrics(b.w, b.h, ratio);
-          desc += ` | Rank:<b>${b.rank}</b> | <span style="color:#2ed573;">${metricsStr}</span>`;
-        } else if (b.type === 'scale_bar') {
-          desc += ` [${b.mm}mm]`;
+        if (it.type === 'scale_bar') {
+          div.innerHTML = `
+            <span class="text-cyan-400 font-medium">📏 比例尺 (${it.mm} mm)</span>
+            <button class="text-zinc-500 hover:text-red-400 font-bold px-1">×</button>
+          `;
+        } else {
+          const sideMm = rec.pxPerMm ? `${(it.w / rec.pxPerMm).toFixed(1)}mm` : '';
+          const badgeColor = it.type === 'UP_symptom' ? 'text-rose-400' : 'text-orange-400';
+          div.innerHTML = `
+            <span class="truncate">
+              <strong class="${badgeColor}">${it.type === 'UP_symptom' ? 'UP' : 'DOWN'}</strong>
+              ${it.variety} R${it.repeat} #${it.plantId} | Rank:${it.rank} (${sideMm})
+            </span>
+            <button class="text-zinc-500 hover:text-red-400 font-bold px-1 shrink-0">×</button>
+          `;
         }
 
-        const canEdit = (b.type !== 'scale_bar');
-        li.innerHTML = `
-          <span onclick="selectItem(${idx})" style="flex:1;">${desc}</span>
-          <div style="display:flex; gap:3px;">
-            ${canEdit ? `<button class="btn btn-edit" style="padding:2px 5px; font-size:0.64rem;" onclick="openEditModal(${idx})">修改</button>` : ''}
-            <button class="btn btn-danger" style="padding:2px 5px; font-size:0.64rem;" onclick="deleteItem(${idx})">刪除</button>
-          </div>
-        `;
-        ul.appendChild(li);
+        div.onclick = (e) => {
+          if (e.target.tagName === 'BUTTON') return;
+          selectedIndex = originalIdx;
+          if (it.type !== 'scale_bar') syncSelectedBoxToInputs(it);
+          renderAnnotationList();
+          draw();
+        };
+
+        div.querySelector('button').onclick = () => {
+          rec.items.splice(originalIdx, 1);
+          if (it.type === 'scale_bar') {
+            rec.pxPerMm = null;
+            updateScaleDisplay();
+          }
+          if (selectedIndex === originalIdx) selectedIndex = -1;
+          saveToStorage();
+          renderAnnotationList();
+          renderFileList();
+          draw();
+        };
+
+        listEl.appendChild(div);
       });
     }
 
-    function selectItem(idx) {
-      selectedIndex = (selectedIndex === idx) ? -1 : idx;
-      syncBoxSideUI();
-      renderAnnotationList();
-      draw();
-    }
+    // ================= 資料匯出 (CSV / YOLO / JSON) =================
+    document.getElementById('exportJsonBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(projectData, null, 2)], { type: 'application/json' });
+      downloadBlob(blob, 'orchid_annotation_backup.json');
+    });
 
-    function openEditModal(idx) {
-      const fname = fileList[currentFileIndex].name;
-      const item = projectData[fname].items[idx];
-      if (!item) return;
-
-      editingIndex = idx;
-      document.getElementById('edit-variety').value = item.variety || '';
-      document.getElementById('edit-repeat').value = item.repeat || '1';
-      document.getElementById('edit-plant-id').value = item.plantId || '1';
-      
-      const rankGroup = document.getElementById('edit-rank-group');
-      if (item.rank !== null && item.rank !== undefined) {
-        rankGroup.style.display = 'block';
-        document.getElementById('edit-rank').value = item.rank || '0';
-      } else {
-        rankGroup.style.display = 'none';
-      }
-
-      document.getElementById('edit-modal').style.display = 'block';
-    }
-
-    function closeEditModal() {
-      document.getElementById('edit-modal').style.display = 'none';
-      editingIndex = -1;
-    }
-
-    function saveEditModal() {
-      if (editingIndex === -1 || currentFileIndex === -1) return;
-      const fname = fileList[currentFileIndex].name;
-      const item = projectData[fname].items[editingIndex];
-
-      item.variety = document.getElementById('edit-variety').value.trim();
-      item.repeat = document.getElementById('edit-repeat').value.trim() || '1';
-      item.plantId = document.getElementById('edit-plant-id').value.trim() || '1';
-      if (item.rank !== null && item.rank !== undefined) {
-        item.rank = document.getElementById('edit-rank').value;
-      }
-
-      saveToLocalStorage();
-      closeEditModal();
-      renderAnnotationList();
-      draw();
-    }
-
-    function removeMissing(idx) {
-      const fname = fileList[currentFileIndex].name;
-      projectData[fname].missingPlants.splice(idx, 1);
-      saveToLocalStorage();
-      renderAnnotationList();
-      renderFileList();
-    }
-
-    function deleteItem(idx) {
-      const fname = fileList[currentFileIndex].name;
-      projectData[fname].items.splice(idx, 1);
-      if (selectedIndex === idx) selectedIndex = -1;
-      else if (selectedIndex > idx) selectedIndex--;
-      syncBoxSideUI();
-      saveToLocalStorage();
-      renderAnnotationList();
-      renderFileList();
-      draw();
-    }
-
-    function exportYOLO() {
-      const allFilenames = Object.keys(projectData);
-      if (allFilenames.length === 0) return alert('尚無資料可匯出');
-      let exportedCount = 0;
-
-      allFilenames.forEach(fname => {
-        const data = projectData[fname];
-        if (!data || data.items.length === 0 || !data.imgWidth || !data.imgHeight) return;
-
-        let txtLines = [];
-        data.items.forEach(b => {
-          const classId = CLASS_MAP[b.type]?.id;
-          if (classId === null || classId === undefined) return;
-          const xCenter = (b.x + b.w / 2) / data.imgWidth;
-          const yCenter = (b.y + b.h / 2) / data.imgHeight;
-          const wNorm = b.w / data.imgWidth;
-          const hNorm = b.h / data.imgHeight;
-          txtLines.push(`${classId} ${xCenter.toFixed(6)} ${yCenter.toFixed(6)} ${wNorm.toFixed(6)} ${hNorm.toFixed(6)}`);
-        });
-
-        if (txtLines.length > 0) {
-          const txtFileName = fname.substring(0, fname.lastIndexOf('.')) + '.txt';
-          downloadFile(txtFileName, txtLines.join('\n'));
-          exportedCount++;
-        }
-      });
-
-      if (exportedCount > 0) {
-        downloadFile('classes.txt', 'leaf\nUP_symptom\nDOWN_symptom');
-      } else {
-        alert('尚未繪製任何 YOLO 方框標註');
-      }
-    }
-
-    function exportCSV() {
+    document.getElementById('exportCsvBtn').addEventListener('click', () => {
       const headers = [
-        'vendor', 'Variety', 'Treatment', 'Repeat', 'Individual', 'Side', 'DAI', 
-        'Rank', 'rank_group', 'Status', 'scale_status', 'px_per_mm', 
-        'Box_Width_mm', 'Box_Height_mm', 'Symptom_Area_px2', 'Symptom_Area_mm2', 
-        'Symptom_Box_px', 'original_filename'
+        'Filename', 'Vendor', 'Variety', 'Treatment', 'DAI',
+        'Repeat', 'Plant_ID', 'Type', 'Rank', 'Status',
+        'Box_Width_mm', 'Box_Height_mm', 'Box_Area_mm2',
+        'px_per_mm', 'x_px', 'y_px', 'w_px', 'h_px'
       ];
-      let csvRows = [headers.join(',')];
+      const rows = [headers.join(',')];
 
-      Object.keys(projectData).forEach(fname => {
-        const data = projectData[fname];
-        if (!data) return;
-        const m = data.meta;
-        const ratio = data.pxPerMm || globalPxPerMm;
-        const scaleStatus = ratio ? 'ok' : 'uncalibrated';
-        const ratioStr = ratio ? ratio.toFixed(4) : 'NA';
+      Object.entries(projectData).forEach(([fname, rec]) => {
+        const m = rec.meta || {};
+        const ppm = rec.pxPerMm;
 
-        data.missingPlants.forEach(miss => {
-          ['Up', 'Down'].forEach(side => {
-            csvRows.push([
-              m.vendor, miss.variety || m.variety, m.treatment, miss.repeat, miss.plantId, side, m.dai,
-              'NA', 'NA', 'Missing', scaleStatus, ratioStr,
-              'NA', 'NA', 'NA', 'NA', 'NA', fname
-            ].join(','));
-          });
+        // 匯出病徵框（過濾掉 scale_bar 與舊版 leaf）
+        (rec.items || []).forEach(it => {
+          if (it.type !== 'UP_symptom' && it.type !== 'DOWN_symptom') return;
+          const wMm = ppm ? (it.w / ppm).toFixed(2) : '';
+          const hMm = ppm ? (it.h / ppm).toFixed(2) : '';
+          const areaMm2 = ppm ? ((it.w / ppm) * (it.h / ppm)).toFixed(2) : '';
+
+          rows.push([
+            fname, m.vendor || '', it.variety || m.variety || '', m.treatment || '', m.dai || '',
+            it.repeat || '', it.plantId || '', it.type, it.rank ?? '', 'Normal',
+            wMm, hMm, areaMm2,
+            ppm ? ppm.toFixed(4) : '',
+            Math.round(it.x), Math.round(it.y), Math.round(it.w), Math.round(it.h)
+          ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
         });
 
-        data.items.forEach(b => {
-          if (b.type !== 'UP_symptom' && b.type !== 'DOWN_symptom') return;
-          const side = b.type === 'UP_symptom' ? 'Up' : 'Down';
-          const vName = b.variety || m.variety;
-          const rGroup = getRankGroup(b.rank);
-          const wMm = ratio ? (b.w / ratio).toFixed(2) : 'NA';
-          const hMm = ratio ? (b.h / ratio).toFixed(2) : 'NA';
-          const areaPx = (b.w * b.h).toFixed(2);
-          const areaMm = ratio ? ((b.w * b.h) / (ratio * ratio)).toFixed(2) : 'NA';
-          const boxStr = `${Math.round(b.x)}_${Math.round(b.y)}_${Math.round(b.w)}x${Math.round(b.h)}`;
-
-          csvRows.push([
-            m.vendor, vName, m.treatment, b.repeat, b.plantId, side, m.dai,
-            b.rank, rGroup, 'Present', scaleStatus, ratioStr,
-            wMm, hMm, areaPx, areaMm, boxStr, fname
-          ].join(','));
+        // 匯出缺株紀錄
+        (rec.missingPlants || []).forEach(mp => {
+          rows.push([
+            fname, m.vendor || '', mp.variety || m.variety || '', m.treatment || '', m.dai || '',
+            mp.repeat || '', mp.plantId || '', 'Missing_Plant', '', 'Missing',
+            '', '', '',
+            ppm ? ppm.toFixed(4) : '', '', '', '', ''
+          ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
         });
       });
 
-      downloadFile('orchid_phenotype_annotations.csv', csvRows.join('\n'));
+      const blob = new Blob(['\uFEFF' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      downloadBlob(blob, 'orchid_symptom_summary.csv');
+    });
+
+    document.getElementById('exportYoloBtn').addEventListener('click', () => {
+      // 類別純淨化：0 = UP_symptom, 1 = DOWN_symptom (自動過濾舊版 leaf)
+      const classMap = { 'UP_symptom': 0, 'DOWN_symptom': 1 };
+      let exportedFiles = 0;
+
+      Object.entries(projectData).forEach(([fname, rec]) => {
+        if (!rec.imgWidth || !rec.imgHeight) return;
+        const lines = [];
+        (rec.items || []).forEach(it => {
+          if (!(it.type in classMap)) return;
+          const clsId = classMap[it.type];
+          const cx = ((it.x + it.w / 2) / rec.imgWidth).toFixed(6);
+          const cy = ((it.y + it.h / 2) / rec.imgHeight).toFixed(6);
+          const nw = (it.w / rec.imgWidth).toFixed(6);
+          const nh = (it.h / rec.imgHeight).toFixed(6);
+          lines.push(`${clsId} ${cx} ${cy} ${nw} ${nh}`);
+        });
+
+        if (lines.length > 0) {
+          const txtName = fname.replace(/\.[^/.]+$/, '.txt');
+          downloadBlob(new Blob([lines.join('\n')], { type: 'text/plain' }), txtName);
+          exportedFiles++;
+        }
+      });
+
+      downloadBlob(new Blob(['UP_symptom\nDOWN_symptom\n'], { type: 'text/plain' }), 'classes.txt');
+      if (exportedFiles === 0) {
+        alert('目前沒有可匯出的病徵框資料！');
+      }
+    });
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
     }
 
-    function exportJSON() {
-      downloadFile('orchid_annotation_backup.json', JSON.stringify(projectData, null, 2));
-    }
-
-    function downloadFile(filename, text) {
-      const element = document.createElement('a');
-      element.setAttribute('href', 'data:text/plain;charset=utf-8,' + encodeURIComponent(text));
-      element.setAttribute('download', filename);
-      element.style.display = 'none';
-      document.body.appendChild(element);
-      element.click();
-      document.body.removeChild(element);
-    }
+    // 啟動初始化
+    resizeCanvas();
+    loadFromStorage();
   </script>
 </body>
 </html>

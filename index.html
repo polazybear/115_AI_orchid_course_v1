@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>蝴蝶蘭黃萎病離葉接種病徵標註工具 (v13 Clean Edition)</title>
+  <title>蝴蝶蘭黃萎病離葉接種病徵標註工具 (v13.2 Smart Check)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     body { user-select: none; }
@@ -71,7 +71,7 @@
       <!-- 初始提示 -->
       <div id="emptyState" class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-zinc-600 space-y-2">
         <svg class="w-12 h-12 opacity-40" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 0 002 2z"></path>
         </svg>
         <p class="text-sm">從左側選擇資料夾載入照片，或先匯入 .json 進度檔</p>
       </div>
@@ -81,9 +81,9 @@
     <footer class="h-8 bg-zinc-900 border-t border-zinc-800 px-4 flex items-center justify-between text-xs text-zinc-400 shrink-0">
       <div>
         縮放：<span id="zoomLevel" class="text-zinc-200 font-mono">100%</span> | 滾輪縮放，Space+拖曳平移 | 
-        <span id="modeHint" class="text-amber-400">模式：畫完比例尺後，單擊病徵中心生成固定邊長方框（Shift+滾輪或拖曳角落可調邊長）</span>
+        <span id="modeHint" class="text-amber-400">點出新框後會自動選取，可直接切換右側品系/個體數即時更新！</span>
       </div>
-      <div class="font-mono text-zinc-500">v13 Clean</div>
+      <div class="font-mono text-zinc-500">v13.2 Smart Check</div>
     </footer>
   </main>
 
@@ -94,20 +94,16 @@
       <!-- 2. 影像 Metadata -->
       <section class="space-y-2 border-b border-zinc-800 pb-3">
         <div class="text-xs font-semibold text-zinc-400 tracking-wider">2. 影像實驗資訊 (自動解析/可修改)</div>
-        <div class="grid grid-cols-2 gap-2 text-xs">
+        <div class="grid grid-cols-3 gap-1.5 text-xs">
           <div>
             <label class="text-zinc-500 block mb-0.5">廠商 / 來源</label>
             <input type="text" id="metaVendor" placeholder="例: SOGO" class="w-full bg-zinc-950 border border-zinc-700 rounded px-2 py-1 text-zinc-200 focus:border-blue-500 outline-none" />
           </div>
           <div>
-            <label class="text-zinc-500 block mb-0.5">品系 (Variety)</label>
-            <input type="text" id="metaVariety" placeholder="例: F3880" class="w-full bg-zinc-950 border border-zinc-700 rounded px-2 py-1 text-zinc-200 focus:border-blue-500 outline-none" />
-          </div>
-          <div>
             <label class="text-zinc-500 block mb-0.5">處理 (Treatment)</label>
-            <select id="metaTreatment" class="w-full bg-zinc-950 border border-zinc-700 rounded px-2 py-1 text-zinc-200 focus:border-blue-500 outline-none">
-              <option value="Inoculated">Inoculated (接菌)</option>
-              <option value="Mock">Mock (對照)</option>
+            <select id="metaTreatment" class="w-full bg-zinc-950 border border-zinc-700 rounded px-1.5 py-1 text-zinc-200 focus:border-blue-500 outline-none">
+              <option value="Inoculated">Inoculated</option>
+              <option value="Mock">Mock</option>
             </select>
           </div>
           <div>
@@ -155,9 +151,26 @@
         </div>
       </section>
 
-      <!-- 4. 標註屬性 -->
+      <!-- 4. 標註屬性 (含 Mock 多品系切換 & 即時同步選取框) -->
       <section class="space-y-2 border-b border-zinc-800 pb-3">
-        <div class="text-xs font-semibold text-zinc-400 tracking-wider">4. 標註屬性 (重複 / 個體 / RANK)</div>
+        <div class="flex justify-between items-center">
+          <span class="text-xs font-semibold text-zinc-400 tracking-wider">4. 標註屬性 (修改即同步至選取框)</span>
+          <span id="selectedIndicator" class="text-[10px] px-1.5 py-0.5 rounded bg-sky-950 text-sky-400 border border-sky-700/50 hidden">已鎖定選取框</span>
+        </div>
+        
+        <div class="text-xs">
+          <div class="flex justify-between items-center mb-0.5">
+            <label class="text-sky-400 font-medium">目前標註品系 (Variety)</label>
+            <span class="text-[10px] text-zinc-500">Mock多品系可點選或輸入</span>
+          </div>
+          <div class="flex gap-1.5">
+            <select id="varietySelect" class="w-1/2 bg-zinc-950 border border-sky-600/60 rounded px-2 py-1 text-sky-300 font-mono font-semibold outline-none">
+              <option value="">-- 選擇品系 --</option>
+            </select>
+            <input type="text" id="attrVariety" placeholder="或直接輸入品系" class="w-1/2 bg-zinc-950 border border-zinc-700 rounded px-2 py-1 text-zinc-200 font-mono focus:border-sky-500 outline-none" />
+          </div>
+        </div>
+
         <div class="grid grid-cols-3 gap-1.5 text-xs">
           <div>
             <label class="text-zinc-500 block mb-0.5">重複 (Repeat)</label>
@@ -196,11 +209,11 @@
           </div>
         </div>
         <button id="markMissingBtn" class="w-full py-1.5 px-2 bg-amber-600/90 hover:bg-amber-500 text-white text-xs font-medium rounded transition">
-          + 標記目前 [重複 + 個體] 為「缺株 (Missing)」
+          + 標記目前 [品系 + 重複 + 個體] 為「缺株 (Missing)」
         </button>
       </section>
 
-      <!-- 5. 選擇標註工具（精簡純病徵框版） -->
+      <!-- 5. 選擇標註工具 -->
       <section class="space-y-2 border-b border-zinc-800 pb-3">
         <div class="text-xs font-semibold text-zinc-400 tracking-wider">5. 選擇病徵標註工具 (單擊生成正方形框)</div>
         <div class="grid grid-cols-2 gap-2">
@@ -222,11 +235,16 @@
         </div>
       </section>
 
-      <!-- 本張影像標註清單 -->
-      <section class="space-y-1.5 flex-1 flex flex-col min-h-[140px]">
+      <!-- 本張影像標註清單 & 重複偵測警示 -->
+      <section class="space-y-1.5 flex-1 flex flex-col min-h-[150px]">
         <div class="flex justify-between items-center text-xs">
-          <span class="font-semibold text-zinc-400">本張影像標註清單 (點選可調邊長/屬性)</span>
-          <span id="itemCountBadge" class="text-zinc-500 font-mono">0 筆</span>
+          <span class="font-semibold text-zinc-400">本張影像標註清單</span>
+          <div class="flex items-center gap-2">
+            <span id="dupWarningBadge" class="hidden px-1.5 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-600/60 font-medium text-[10px]">
+              ⚠️ 發現重複編號
+            </span>
+            <span id="itemCountBadge" class="text-zinc-500 font-mono">0 筆</span>
+          </div>
         </div>
         <div id="annotationList" class="flex-1 bg-zinc-950 border border-zinc-800 rounded-lg p-1.5 overflow-y-auto space-y-1 max-h-48 text-xs">
         </div>
@@ -257,7 +275,6 @@
     let currentImage = null;
     let projectData = {};
 
-    // 操作工具狀態: 'UP_symptom' | 'DOWN_symptom' | 'scale_bar'
     let activeTool = 'UP_symptom';
     let selectedIndex = -1;
 
@@ -271,14 +288,13 @@
     let panStartY = 0;
 
     // 繪製/拖曳/等比例縮放狀態
-    let interactionMode = 'none'; // 'none' | 'drawing_scale' | 'moving' | 'resizing'
-    let activeHandle = null; // 'nw' | 'ne' | 'sw' | 'se'
+    let interactionMode = 'none';
+    let activeHandle = null;
     let dragStartImgX = 0;
     let dragStartImgY = 0;
     let origBox = null;
     let tempLine = null;
 
-    // DOM 元素參照
     const canvas = document.getElementById('mainCanvas');
     const ctx = canvas.getContext('2d');
     const container = document.getElementById('canvasContainer');
@@ -321,7 +337,7 @@
         localStorage.removeItem(STORAGE_KEY);
         localStorage.removeItem('orchid_annotator_v12_data');
         projectData = {};
-        selectedIndex = -1;
+        setSelectedIndex(-1);
         renderFileList();
         renderAnnotationList();
         draw();
@@ -332,26 +348,45 @@
       }
     });
 
+    function setSelectedIndex(idx) {
+      selectedIndex = idx;
+      const ind = document.getElementById('selectedIndicator');
+      if (idx >= 0) ind.classList.remove('hidden');
+      else ind.classList.add('hidden');
+    }
+
     // ================= 檔案載入與檔名解析 =================
     function parseFileNameMeta(filename) {
       const base = filename.replace(/\.[^/.]+$/, '');
       const parts = base.split('_');
       let treatment = 'Inoculated';
       let dai = '';
-      let variety = '';
+      let varieties = [];
       let vendor = '';
 
       parts.forEach(p => {
-        if (/^mock$/i.test(p)) treatment = 'Mock';
-        else if (/^inoc/i.test(p)) treatment = 'Inoculated';
-        else if (/^(\d+)dai$/i.test(p)) dai = p.match(/^(\d+)dai$/i)[1];
-        else if (/^[A-Za-z0-9-]+$/.test(p)) variety = p;
+        if (/^mock$/i.test(p)) {
+          treatment = 'Mock';
+        } else if (/^inoc/i.test(p)) {
+          treatment = 'Inoculated';
+        } else if (/^(\d+)dai$/i.test(p)) {
+          dai = p.match(/^(\d+)dai$/i)[1];
+        } else if (/^[A-Za-z0-9-]+$/.test(p)) {
+          varieties.push(p);
+        }
       });
 
-      return { vendor, variety, treatment, dai };
+      return {
+        vendor,
+        variety: varieties[0] || '',
+        varieties,
+        treatment,
+        dai
+      };
     }
 
     function ensureImageRecord(filename, imgW = 0, imgH = 0) {
+      const parsed = parseFileNameMeta(filename);
       if (!projectData[filename]) {
         projectData[filename] = {
           items: [],
@@ -359,19 +394,39 @@
           imgWidth: imgW,
           imgHeight: imgH,
           pxPerMm: null,
-          meta: parseFileNameMeta(filename)
+          meta: parsed
         };
       } else {
         if (imgW > 0) projectData[filename].imgWidth = imgW;
         if (imgH > 0) projectData[filename].imgHeight = imgH;
         if (!projectData[filename].meta) {
-          projectData[filename].meta = parseFileNameMeta(filename);
+          projectData[filename].meta = parsed;
+        } else if (!projectData[filename].meta.varieties) {
+          projectData[filename].meta.varieties = parsed.varieties;
         }
         if (!projectData[filename].missingPlants) {
           projectData[filename].missingPlants = [];
         }
       }
       return projectData[filename];
+    }
+
+    // 計算同張照片內是否有重複的 (variety + repeat + plantId + type)
+    function findDuplicateIndices(rec) {
+      const counts = {};
+      const items = rec.items || [];
+      items.forEach(it => {
+        if (it.type !== 'UP_symptom' && it.type !== 'DOWN_symptom') return;
+        const key = `${it.variety || ''}|${it.repeat || ''}|${it.plantId || ''}|${it.type}`;
+        counts[key] = (counts[key] || 0) + 1;
+      });
+      const dupSet = new Set();
+      items.forEach((it, idx) => {
+        if (it.type !== 'UP_symptom' && it.type !== 'DOWN_symptom') return;
+        const key = `${it.variety || ''}|${it.repeat || ''}|${it.plantId || ''}|${it.type}`;
+        if (counts[key] > 1) dupSet.add(idx);
+      });
+      return dupSet;
     }
 
     document.getElementById('folderInput').addEventListener('change', (e) => {
@@ -422,6 +477,7 @@
         const rec = projectData[file.name];
         const validItems = rec ? rec.items.filter(it => it.type !== 'leaf') : [];
         const hasData = rec && (validItems.length > 0 || (rec.missingPlants && rec.missingPlants.length > 0));
+        const hasDup = rec ? findDuplicateIndices(rec).size > 0 : false;
         const isActive = file.name === currentFileName;
 
         const btn = document.createElement('button');
@@ -430,7 +486,10 @@
         }`;
         btn.innerHTML = `
           <span class="truncate font-mono">${file.name}</span>
-          ${hasData ? `<span class="shrink-0 px-1.5 py-0.5 text-[10px] rounded bg-emerald-950 text-emerald-400 border border-emerald-700/50">已紀錄 (${validItems.length})</span>` : ''}
+          <div class="flex items-center gap-1 shrink-0">
+            ${hasDup ? `<span class="px-1 py-0.5 text-[10px] rounded bg-amber-950 text-amber-300 border border-amber-600/60" title="此照片有重複編號">⚠️重</span>` : ''}
+            ${hasData ? `<span class="px-1.5 py-0.5 text-[10px] rounded bg-emerald-950 text-emerald-400 border border-emerald-700/50">已紀錄 (${validItems.length})</span>` : ''}
+          </div>
         `;
         btn.onclick = () => loadImageByIndex(idx);
         listEl.appendChild(btn);
@@ -441,7 +500,7 @@
       const file = imageFiles[idx];
       if (!file) return;
       currentFileName = file.name;
-      selectedIndex = -1;
+      setSelectedIndex(-1);
 
       const reader = new FileReader();
       reader.onload = (e) => {
@@ -465,22 +524,42 @@
       reader.readAsDataURL(file);
     }
 
-    // ================= Metadata 雙向同步 =================
+    // ================= Metadata 與多品系下拉選單同步 =================
+    function rebuildVarietyDropdown(rec) {
+      const selectEl = document.getElementById('varietySelect');
+      const inputEl = document.getElementById('attrVariety');
+      const set = new Set();
+
+      (rec.meta.varieties || []).forEach(v => { if (v) set.add(v); });
+      if (rec.meta.variety) set.add(rec.meta.variety);
+      (rec.items || []).forEach(it => { if (it.variety) set.add(it.variety); });
+
+      const list = Array.from(set);
+      selectEl.innerHTML = `<option value="">-- 選擇品系 --</option>` +
+        list.map(v => `<option value="${v}">${v}</option>`).join('');
+
+      const defaultVar = inputEl.value.trim() && list.includes(inputEl.value.trim())
+        ? inputEl.value.trim()
+        : (list[0] || '');
+      selectEl.value = defaultVar;
+      inputEl.value = defaultVar;
+    }
+
     function syncMetaInputs() {
       if (!currentFileName) return;
       const rec = ensureImageRecord(currentFileName);
       document.getElementById('metaVendor').value = rec.meta.vendor || '';
-      document.getElementById('metaVariety').value = rec.meta.variety || '';
       document.getElementById('metaTreatment').value = rec.meta.treatment || 'Inoculated';
       document.getElementById('metaDai').value = rec.meta.dai || '';
+      document.getElementById('attrVariety').value = '';
+      rebuildVarietyDropdown(rec);
     }
 
-    ['metaVendor', 'metaVariety', 'metaTreatment', 'metaDai'].forEach(id => {
+    ['metaVendor', 'metaTreatment', 'metaDai'].forEach(id => {
       document.getElementById(id).addEventListener('input', () => {
         if (!currentFileName) return;
         const rec = ensureImageRecord(currentFileName);
         rec.meta.vendor = document.getElementById('metaVendor').value.trim();
-        rec.meta.variety = document.getElementById('metaVariety').value.trim();
         rec.meta.treatment = document.getElementById('metaTreatment').value;
         rec.meta.dai = document.getElementById('metaDai').value.trim();
         saveToStorage();
@@ -488,6 +567,36 @@
         draw();
       });
     });
+
+    // 品系下拉選單與文字框連動 -> 立即寫入目前選取的方框
+    document.getElementById('varietySelect').addEventListener('change', (e) => {
+      const val = e.target.value;
+      if (val) {
+        document.getElementById('attrVariety').value = val;
+        applyVarietyToSelected(val);
+      }
+    });
+
+    document.getElementById('attrVariety').addEventListener('input', (e) => {
+      const val = e.target.value.trim();
+      const selectEl = document.getElementById('varietySelect');
+      const hasOption = Array.from(selectEl.options).some(opt => opt.value === val);
+      selectEl.value = hasOption ? val : '';
+      if (val) applyVarietyToSelected(val);
+    });
+
+    function applyVarietyToSelected(newVar) {
+      if (!currentFileName) return;
+      const rec = ensureImageRecord(currentFileName);
+      rec.meta.variety = newVar;
+      if (selectedIndex >= 0 && rec.items[selectedIndex] && rec.items[selectedIndex].type !== 'scale_bar') {
+        rec.items[selectedIndex].variety = newVar;
+        renderAnnotationList();
+        renderFileList();
+        draw();
+      }
+      saveToStorage();
+    }
 
     // ================= 比例尺與方框邊長控制 =================
     function updateScaleDisplay() {
@@ -566,7 +675,7 @@
     document.getElementById('markMissingBtn').addEventListener('click', () => {
       if (!currentFileName) return alert('請先載入影像！');
       const rec = ensureImageRecord(currentFileName);
-      const variety = document.getElementById('metaVariety').value.trim() || 'Unknown';
+      const variety = document.getElementById('attrVariety').value.trim() || 'Unknown';
       const repeat = document.getElementById('attrRepeat').value.trim() || '1';
       const plantId = document.getElementById('attrPlantId').value;
 
@@ -581,9 +690,10 @@
       }
     });
 
-    // 屬性修改同步至選取中的方框
+    // 屬性修改（支援 input 與 change，輸入完數字不需按 Enter 也即時同步至選取框）
     ['attrRepeat', 'attrPlantId', 'attrRank'].forEach(id => {
-      document.getElementById(id).addEventListener('change', () => {
+      const el = document.getElementById(id);
+      const handler = () => {
         if (!currentFileName || selectedIndex < 0) return;
         const rec = projectData[currentFileName];
         const item = rec?.items[selectedIndex];
@@ -594,8 +704,11 @@
         item.rank = document.getElementById('attrRank').value;
         saveToStorage();
         renderAnnotationList();
+        renderFileList();
         draw();
-      });
+      };
+      el.addEventListener('change', handler);
+      el.addEventListener('input', handler);
     });
 
     // ================= Canvas 座標轉換與視角控制 =================
@@ -648,7 +761,7 @@
       } else if (e.key === 'Delete' || e.key === 'Backspace') {
         if (selectedIndex >= 0 && currentFileName) {
           projectData[currentFileName].items.splice(selectedIndex, 1);
-          selectedIndex = -1;
+          setSelectedIndex(-1);
           saveToStorage();
           renderAnnotationList();
           renderFileList();
@@ -674,7 +787,7 @@
         rec.pxPerMm = anotherScale ? (Math.hypot(anotherScale.x2 - anotherScale.x1, anotherScale.y2 - anotherScale.y1) / anotherScale.mm) : null;
         updateScaleDisplay();
       }
-      selectedIndex = -1;
+      setSelectedIndex(-1);
       saveToStorage();
       renderAnnotationList();
       renderFileList();
@@ -683,7 +796,7 @@
 
     document.getElementById('undoBtn').addEventListener('click', undoLastAction);
 
-    // 滑鼠滾輪：一般縮放畫布；Shift + 滾輪調整選取方框邊長
+    // 滑鼠滾輪
     canvas.addEventListener('wheel', (e) => {
       e.preventDefault();
       if (!currentImage) return;
@@ -714,7 +827,6 @@
       draw();
     }, { passive: false });
 
-    // 四角縮放控制點偵測 (僅保留四角等比例縮放)
     function getCornerHandleAt(sx, sy, box) {
       const p1 = imageToScreen(box.x, box.y);
       const p2 = imageToScreen(box.x + box.w, box.y + box.h);
@@ -749,7 +861,7 @@
       const imgPt = screenToImage(sx, sy);
       const rec = ensureImageRecord(currentFileName);
 
-      // 1. 檢查是否點中已選取方框的四角控制點
+      // 1. 檢查四角控制點
       if (selectedIndex >= 0 && rec.items[selectedIndex]) {
         const sel = rec.items[selectedIndex];
         if (sel.type === 'UP_symptom' || sel.type === 'DOWN_symptom') {
@@ -765,12 +877,12 @@
         }
       }
 
-      // 2. 檢查是否點中既有病徵框內部以進行移動或選取
+      // 2. 檢查是否點中既有病徵框
       for (let i = rec.items.length - 1; i >= 0; i--) {
         const it = rec.items[i];
         if (it.type !== 'UP_symptom' && it.type !== 'DOWN_symptom') continue;
         if (imgPt.x >= it.x && imgPt.x <= it.x + it.w && imgPt.y >= it.y && imgPt.y <= it.y + it.h) {
-          selectedIndex = i;
+          setSelectedIndex(i);
           interactionMode = 'moving';
           dragStartImgX = imgPt.x;
           dragStartImgY = imgPt.y;
@@ -789,19 +901,23 @@
         return;
       }
 
-      // 4. 單擊病徵中心直接生成固定邊長正方形框
+      // 4. 單擊生成固定邊長正方形框（建立即自動選取，可直接修改右側品系/個體數）
       if (!rec.pxPerMm) {
         alert('請先點擊右側「📏 畫比例尺」標定比例尺，才能依據實際 mm 尺寸生成固定方框！');
         return;
       }
 
+      const currentVar = document.getElementById('attrVariety').value.trim() || 'Unknown';
+      const currentRep = document.getElementById('attrRepeat').value.trim() || '1';
+      const currentPid = document.getElementById('attrPlantId').value;
       const sizeMm = parseFloat(document.getElementById('boxSizeMm').value) || 10;
       const sidePx = sizeMm * rec.pxPerMm;
+
       const newBox = {
         type: activeTool,
-        variety: document.getElementById('metaVariety').value.trim() || 'Unknown',
-        repeat: document.getElementById('attrRepeat').value.trim() || '1',
-        plantId: document.getElementById('attrPlantId').value,
+        variety: currentVar,
+        repeat: currentRep,
+        plantId: currentPid,
         rank: document.getElementById('attrRank').value,
         x: imgPt.x - sidePx / 2,
         y: imgPt.y - sidePx / 2,
@@ -810,9 +926,14 @@
       };
 
       rec.items.push(newBox);
-      selectedIndex = rec.items.length - 1;
+      // 立刻鎖定選取新建立的框，讓使用者接下來直接切換品系或個體數時會即時更新這個新框
+      setSelectedIndex(rec.items.length - 1);
+      rebuildVarietyDropdown(rec);
+      document.getElementById('attrVariety').value = currentVar;
+      document.getElementById('varietySelect').value = currentVar;
+
       saveToStorage();
-      renderAnnotationList();
+      renderAnnotationList(true);
       renderFileList();
       draw();
     });
@@ -844,7 +965,6 @@
         draw();
       } else if (interactionMode === 'resizing' && selectedIndex >= 0 && origBox) {
         const it = rec.items[selectedIndex];
-        // 維持標準正方形：以對角頂點為錨點進行等比例縮放
         let anchorX, anchorY;
         if (activeHandle === 'se') { anchorX = origBox.x; anchorY = origBox.y; }
         else if (activeHandle === 'sw') { anchorX = origBox.x + origBox.w; anchorY = origBox.y; }
@@ -910,6 +1030,12 @@
       if (rec && rec.pxPerMm && item.w) {
         document.getElementById('boxSizeMm').value = (item.w / rec.pxPerMm).toFixed(1);
       }
+      if (item.variety) {
+        document.getElementById('attrVariety').value = item.variety;
+        const selectEl = document.getElementById('varietySelect');
+        const hasOption = Array.from(selectEl.options).some(opt => opt.value === item.variety);
+        selectEl.value = hasOption ? item.variety : '';
+      }
       if (item.repeat) document.getElementById('attrRepeat').value = item.repeat;
       if (item.plantId) document.getElementById('attrPlantId').value = item.plantId;
       if (item.rank !== undefined && item.rank !== null) document.getElementById('attrRank').value = item.rank;
@@ -927,8 +1053,9 @@
 
       const rec = projectData[currentFileName];
       if (rec && rec.items) {
+        const dupSet = findDuplicateIndices(rec);
+
         rec.items.forEach((it, idx) => {
-          // 自動隱藏舊 JSON 裡殘留的 leaf 框，保持畫面乾淨
           if (it.type === 'leaf') return;
 
           if (it.type === 'scale_bar') {
@@ -946,25 +1073,25 @@
           }
 
           const isSelected = idx === selectedIndex;
+          const isDup = dupSet.has(idx);
           const color = it.type === 'UP_symptom' ? '#f43f5e' : '#f97316';
-          ctx.strokeStyle = isSelected ? '#38bdf8' : color;
-          ctx.lineWidth = (isSelected ? 3 : 2) / scale;
+          ctx.strokeStyle = isSelected ? '#38bdf8' : (isDup ? '#facc15' : color);
+          ctx.lineWidth = (isSelected || isDup ? 3 : 2) / scale;
           ctx.strokeRect(it.x, it.y, it.w, it.h);
 
           ctx.fillStyle = isSelected ? 'rgba(56, 189, 248, 0.15)' : (it.type === 'UP_symptom' ? 'rgba(244, 63, 94, 0.12)' : 'rgba(249, 115, 22, 0.12)');
           ctx.fillRect(it.x, it.y, it.w, it.h);
 
-          // 標籤文字
           const sideMm = rec.pxPerMm ? (it.w / rec.pxPerMm).toFixed(1) + 'mm' : '';
-          const tag = `${it.type === 'UP_symptom' ? 'UP' : 'DOWN'} #${it.plantId} R${it.rank} (${sideMm})`;
+          const dupPrefix = isDup ? '⚠️重 ' : '';
+          const tag = `${dupPrefix}${it.variety || ''} ${it.type === 'UP_symptom' ? 'UP' : 'DOWN'} #${it.plantId} R${it.rank} (${sideMm})`;
           ctx.font = `bold ${12 / scale}px sans-serif`;
           const textW = ctx.measureText(tag).width;
-          ctx.fillStyle = isSelected ? '#0284c7' : color;
+          ctx.fillStyle = isSelected ? '#0284c7' : (isDup ? '#ca8a04' : color);
           ctx.fillRect(it.x, it.y - 18 / scale, textW + 8 / scale, 18 / scale);
           ctx.fillStyle = '#ffffff';
           ctx.fillText(tag, it.x + 4 / scale, it.y - 4 / scale);
 
-          // 選取時繪製四角控制點
           if (isSelected) {
             const r = 5 / scale;
             ctx.fillStyle = '#38bdf8';
@@ -995,16 +1122,23 @@
     }
 
     // ================= 右側清單渲染 =================
-    function renderAnnotationList() {
+    function renderAnnotationList(scrollToBottom = false) {
       const listEl = document.getElementById('annotationList');
       const badgeEl = document.getElementById('itemCountBadge');
+      const dupBadge = document.getElementById('dupWarningBadge');
+
       if (!currentFileName || !projectData[currentFileName]) {
         listEl.innerHTML = '';
         badgeEl.textContent = '0 筆';
+        dupBadge.classList.add('hidden');
         return;
       }
 
       const rec = projectData[currentFileName];
+      const dupSet = findDuplicateIndices(rec);
+      if (dupSet.size > 0) dupBadge.classList.remove('hidden');
+      else dupBadge.classList.add('hidden');
+
       const visibleItems = rec.items
         .map((it, originalIdx) => ({ it, originalIdx }))
         .filter(({ it }) => it.type !== 'leaf');
@@ -1012,7 +1146,6 @@
       badgeEl.textContent = `${visibleItems.length} 筆`;
       listEl.innerHTML = '';
 
-      // 缺株列表
       (rec.missingPlants || []).forEach((m, mIdx) => {
         const div = document.createElement('div');
         div.className = 'flex items-center justify-between px-2 py-1 rounded bg-amber-950/40 border border-amber-700/40 text-amber-300';
@@ -1032,9 +1165,13 @@
       visibleItems.forEach(({ it, originalIdx }) => {
         const div = document.createElement('div');
         const isSel = originalIdx === selectedIndex;
-        div.className = `flex items-center justify-between px-2 py-1.5 rounded cursor-pointer border transition ${
-          isSel ? 'bg-sky-950/60 border-sky-500 text-white' : 'bg-zinc-900 border-zinc-800 text-zinc-300 hover:bg-zinc-800'
-        }`;
+        const isDup = dupSet.has(originalIdx);
+
+        let rowStyle = 'bg-zinc-900 border-zinc-800 text-zinc-300 hover:bg-zinc-800';
+        if (isSel) rowStyle = 'bg-sky-950/60 border-sky-500 text-white';
+        else if (isDup) rowStyle = 'bg-amber-950/50 border-amber-500/80 text-amber-200';
+
+        div.className = `flex items-center justify-between px-2 py-1.5 rounded cursor-pointer border transition ${rowStyle}`;
 
         if (it.type === 'scale_bar') {
           div.innerHTML = `
@@ -1044,9 +1181,10 @@
         } else {
           const sideMm = rec.pxPerMm ? `${(it.w / rec.pxPerMm).toFixed(1)}mm` : '';
           const badgeColor = it.type === 'UP_symptom' ? 'text-rose-400' : 'text-orange-400';
+          const dupTag = isDup ? `<span class="text-amber-400 font-bold mr-1">⚠️重</span>` : '';
           div.innerHTML = `
             <span class="truncate">
-              <strong class="${badgeColor}">${it.type === 'UP_symptom' ? 'UP' : 'DOWN'}</strong>
+              ${dupTag}<strong class="${badgeColor}">${it.type === 'UP_symptom' ? 'UP' : 'DOWN'}</strong>
               ${it.variety} R${it.repeat} #${it.plantId} | Rank:${it.rank} (${sideMm})
             </span>
             <button class="text-zinc-500 hover:text-red-400 font-bold px-1 shrink-0">×</button>
@@ -1055,7 +1193,7 @@
 
         div.onclick = (e) => {
           if (e.target.tagName === 'BUTTON') return;
-          selectedIndex = originalIdx;
+          setSelectedIndex(originalIdx);
           if (it.type !== 'scale_bar') syncSelectedBoxToInputs(it);
           renderAnnotationList();
           draw();
@@ -1067,7 +1205,8 @@
             rec.pxPerMm = null;
             updateScaleDisplay();
           }
-          if (selectedIndex === originalIdx) selectedIndex = -1;
+          if (selectedIndex === originalIdx) setSelectedIndex(-1);
+          else if (selectedIndex > originalIdx) setSelectedIndex(selectedIndex - 1);
           saveToStorage();
           renderAnnotationList();
           renderFileList();
@@ -1076,6 +1215,10 @@
 
         listEl.appendChild(div);
       });
+
+      if (scrollToBottom) {
+        listEl.scrollTop = listEl.scrollHeight;
+      }
     }
 
     // ================= 資料匯出 (CSV / YOLO / JSON) =================
@@ -1097,7 +1240,6 @@
         const m = rec.meta || {};
         const ppm = rec.pxPerMm;
 
-        // 匯出病徵框（過濾掉 scale_bar 與舊版 leaf）
         (rec.items || []).forEach(it => {
           if (it.type !== 'UP_symptom' && it.type !== 'DOWN_symptom') return;
           const wMm = ppm ? (it.w / ppm).toFixed(2) : '';
@@ -1113,7 +1255,6 @@
           ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
         });
 
-        // 匯出缺株紀錄
         (rec.missingPlants || []).forEach(mp => {
           rows.push([
             fname, m.vendor || '', mp.variety || m.variety || '', m.treatment || '', m.dai || '',
@@ -1129,7 +1270,6 @@
     });
 
     document.getElementById('exportYoloBtn').addEventListener('click', () => {
-      // 類別純淨化：0 = UP_symptom, 1 = DOWN_symptom (自動過濾舊版 leaf)
       const classMap = { 'UP_symptom': 0, 'DOWN_symptom': 1 };
       let exportedFiles = 0;
 

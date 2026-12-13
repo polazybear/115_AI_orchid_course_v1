@@ -3,8 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>蝴蝶蘭黃萎病離葉接種病徵標註工具 (v13.2 Smart Check)</title>
+  <title>蝴蝶蘭黃萎病離葉接種病徵標註工具 (v14.0 Auto-Rank)</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 引入 SheetJS 支援直接讀取 .xlsx / .xls / .csv -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
   <style>
     body { user-select: none; }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -18,15 +20,25 @@
 
   <!-- 左側欄：檔案與進度管理 -->
   <aside class="w-72 bg-zinc-900 border-r border-zinc-800 flex flex-col shrink-0">
-    <div class="p-4 border-b border-zinc-800 space-y-2.5">
-      <div class="text-xs font-semibold text-zinc-400 tracking-wider">1. 匯入影像與進度</div>
+    <div class="p-4 border-b border-zinc-800 space-y-2">
+      <div class="text-xs font-semibold text-zinc-400 tracking-wider">1. 匯入影像、Rank表與進度</div>
       
-      <label class="block w-full text-center py-2.5 px-3 bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium rounded-lg cursor-pointer transition shadow">
+      <label class="block w-full text-center py-2 px-3 bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold rounded-lg cursor-pointer transition shadow">
         選擇資料夾 (Variety品系 / Mock)
         <input type="file" id="folderInput" webkitdirectory directory multiple accept="image/*" class="hidden" />
       </label>
 
-      <label class="block w-full text-center py-2 px-3 bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-200 text-sm font-medium rounded-lg cursor-pointer transition">
+      <label class="block w-full text-center py-2 px-3 bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-semibold rounded-lg cursor-pointer transition shadow">
+        匯入 Rank 對照表 (.xlsx / .csv)
+        <input type="file" id="excelInput" accept=".xlsx,.xls,.csv" class="hidden" />
+      </label>
+
+      <div id="excelStatus" class="text-[11px] px-2 py-1 rounded bg-zinc-950 border border-zinc-800 text-zinc-400 flex items-center justify-between">
+        <span>Rank表：尚未載入</span>
+        <button id="clearExcelBtn" class="text-zinc-500 hover:text-red-400 underline hidden">清除</button>
+      </div>
+
+      <label class="block w-full text-center py-2 px-3 bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-200 text-xs font-medium rounded-lg cursor-pointer transition">
         匯入進度 (.json) 接續標註
         <input type="file" id="jsonInput" accept=".json" class="hidden" />
       </label>
@@ -71,9 +83,9 @@
       <!-- 初始提示 -->
       <div id="emptyState" class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-zinc-600 space-y-2">
         <svg class="w-12 h-12 opacity-40" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 0 002 2z"></path>
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
         </svg>
-        <p class="text-sm">從左側選擇資料夾載入照片，或先匯入 .json 進度檔</p>
+        <p class="text-sm">1. 匯入 Excel Rank表 → 2. 選擇資料夾載入照片 → 3. 點擊方框自動帶入 Rank</p>
       </div>
     </div>
 
@@ -81,9 +93,9 @@
     <footer class="h-8 bg-zinc-900 border-t border-zinc-800 px-4 flex items-center justify-between text-xs text-zinc-400 shrink-0">
       <div>
         縮放：<span id="zoomLevel" class="text-zinc-200 font-mono">100%</span> | 滾輪縮放，Space+拖曳平移 | 
-        <span id="modeHint" class="text-amber-400">點出新框後會自動選取，可直接切換右側品系/個體數即時更新！</span>
+        <span id="modeHint" class="text-amber-400">點下 UP/DOWN 方框會自動對應 Excel Rank，不滿意可隨時在右側手動修改！</span>
       </div>
-      <div class="font-mono text-zinc-500">v13.2 Smart Check</div>
+      <div class="font-mono text-zinc-500">v14.0 Auto-Rank</div>
     </footer>
   </main>
 
@@ -97,7 +109,7 @@
         <div class="grid grid-cols-3 gap-1.5 text-xs">
           <div>
             <label class="text-zinc-500 block mb-0.5">廠商 / 來源</label>
-            <input type="text" id="metaVendor" placeholder="例: SOGO" class="w-full bg-zinc-950 border border-zinc-700 rounded px-2 py-1 text-zinc-200 focus:border-blue-500 outline-none" />
+            <input type="text" id="metaVendor" placeholder="例: JHONG" class="w-full bg-zinc-950 border border-zinc-700 rounded px-2 py-1 text-zinc-200 focus:border-blue-500 outline-none" />
           </div>
           <div>
             <label class="text-zinc-500 block mb-0.5">處理 (Treatment)</label>
@@ -151,17 +163,17 @@
         </div>
       </section>
 
-      <!-- 4. 標註屬性 (含 Mock 多品系切換 & 即時同步選取框) -->
+      <!-- 4. 標註屬性 (選完個體自動對應 Excel Rank，仍可手動修改) -->
       <section class="space-y-2 border-b border-zinc-800 pb-3">
         <div class="flex justify-between items-center">
-          <span class="text-xs font-semibold text-zinc-400 tracking-wider">4. 標註屬性 (修改即同步至選取框)</span>
+          <span class="text-xs font-semibold text-zinc-400 tracking-wider">4. 標註屬性 (選個體自動對 Rank)</span>
           <span id="selectedIndicator" class="text-[10px] px-1.5 py-0.5 rounded bg-sky-950 text-sky-400 border border-sky-700/50 hidden">已鎖定選取框</span>
         </div>
         
         <div class="text-xs">
           <div class="flex justify-between items-center mb-0.5">
             <label class="text-sky-400 font-medium">目前標註品系 (Variety)</label>
-            <span class="text-[10px] text-zinc-500">Mock多品系可點選或輸入</span>
+            <span class="text-[10px] text-zinc-500">可點選或手動修正</span>
           </div>
           <div class="flex gap-1.5">
             <select id="varietySelect" class="w-1/2 bg-zinc-950 border border-sky-600/60 rounded px-2 py-1 text-sky-300 font-mono font-semibold outline-none">
@@ -192,7 +204,10 @@
             </select>
           </div>
           <div>
-            <label class="text-zinc-500 block mb-0.5">人工 Rank (0–10)</label>
+            <div class="flex items-center justify-between mb-0.5">
+              <label class="text-zinc-400 font-medium">Rank (0–10)</label>
+              <span id="rankSourceBadge" class="text-[9px] px-1 rounded bg-zinc-800 text-zinc-400">預設</span>
+            </div>
             <select id="attrRank" class="w-full bg-zinc-950 border border-zinc-700 rounded px-1.5 py-1 text-zinc-200">
               <option value="0">0 (無病徵)</option>
               <option value="1">1 (黑化<3點)</option>
@@ -208,6 +223,12 @@
             </select>
           </div>
         </div>
+
+        <!-- Excel 對應提示條 -->
+        <div id="excelMatchPreview" class="text-[11px] px-2.5 py-1.5 rounded bg-zinc-950 border border-zinc-800 text-zinc-400 flex items-center justify-between">
+          <span>尚未匯入 Excel 對照表</span>
+        </div>
+
         <button id="markMissingBtn" class="w-full py-1.5 px-2 bg-amber-600/90 hover:bg-amber-500 text-white text-xs font-medium rounded transition">
           + 標記目前 [品系 + 重複 + 個體] 為「缺株 (Missing)」
         </button>
@@ -215,22 +236,28 @@
 
       <!-- 5. 選擇標註工具 -->
       <section class="space-y-2 border-b border-zinc-800 pb-3">
-        <div class="text-xs font-semibold text-zinc-400 tracking-wider">5. 選擇病徵標註工具 (單擊生成正方形框)</div>
+        <div class="text-xs font-semibold text-zinc-400 tracking-wider">5. 選擇病徵標註工具 (點擊自動帶入 Rank)</div>
         <div class="grid grid-cols-2 gap-2">
           <button id="toolUpBtn" class="tool-btn p-2.5 rounded-lg border text-left transition bg-rose-950/50 border-rose-500 text-rose-200">
-            <div class="text-xs font-bold flex items-center gap-1.5">
-              <span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span>
-              UP 病徵實際範圍
+            <div class="text-xs font-bold flex items-center justify-between">
+              <span class="flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span>
+                UP 病徵
+              </span>
+              <span id="upPreviewRank" class="text-[11px] font-mono px-1.5 py-0.2 rounded bg-rose-900/80 text-rose-200">R-</span>
             </div>
-            <div class="text-[10px] text-rose-300/80 mt-0.5">單擊中心生成固定框</div>
+            <div class="text-[10px] text-rose-300/80 mt-0.5">單擊自動標 UP Rank</div>
           </button>
 
           <button id="toolDownBtn" class="tool-btn p-2.5 rounded-lg border text-left transition bg-zinc-950 border-zinc-800 text-zinc-400 hover:border-zinc-700">
-            <div class="text-xs font-bold flex items-center gap-1.5">
-              <span class="w-2.5 h-2.5 rounded-full bg-orange-500 inline-block"></span>
-              DOWN 病徵實際範圍
+            <div class="text-xs font-bold flex items-center justify-between">
+              <span class="flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-orange-500 inline-block"></span>
+                DOWN 病徵
+              </span>
+              <span id="downPreviewRank" class="text-[11px] font-mono px-1.5 py-0.2 rounded bg-zinc-800 text-zinc-300">R-</span>
             </div>
-            <div class="text-[10px] text-zinc-500 mt-0.5">單擊中心生成固定框</div>
+            <div class="text-[10px] text-zinc-500 mt-0.5">單擊自動標 DOWN Rank</div>
           </button>
         </div>
       </section>
@@ -269,11 +296,16 @@
 
   <script>
     // ================= 狀態管理 =================
-    const STORAGE_KEY = 'orchid_annotator_v13_data';
+    const STORAGE_KEY = 'orchid_annotator_v14_data';
+    const EXCEL_STORAGE_KEY = 'orchid_annotator_v14_rank_lookup';
+
     let imageFiles = [];
     let currentFileName = null;
     let currentImage = null;
     let projectData = {};
+    // rankLookup key 格式: `${cleanVariety}|${repeat}|${plantId}|${dai}|${side}` -> Rank (字串 '0'~'10')
+    let rankLookup = {};
+    let rankLookupMeta = { fileName: '', count: 0 };
 
     let activeTool = 'UP_symptom';
     let selectedIndex = -1;
@@ -299,10 +331,230 @@
     const ctx = canvas.getContext('2d');
     const container = document.getElementById('canvasContainer');
 
+    // ================= 品系名稱標準化與 Excel 查詢 =================
+    function normalizeVarietyKey(v) {
+      if (!v) return '';
+      let s = String(v).trim().toUpperCase();
+      // 去除常見廠商前綴 (例如 JHONG_355-1 -> 355-1, SOGO_F1248 -> F1248, TAI_A2945 -> A2945)
+      s = s.replace(/^(JHONG|SOGO|TAI|SHULONG|SHU_LONG)_/i, '');
+      return s;
+    }
+
+    function normalizeSideKey(s) {
+      if (!s) return '';
+      const low = String(s).trim().toLowerCase();
+      if (low.startsWith('up')) return 'Up';
+      if (low.startsWith('down')) return 'Down';
+      return '';
+    }
+
+    function lookupExcelRank(variety, repeat, plantId, dai, side) {
+      if (Object.keys(rankLookup).length === 0) return null;
+      const vClean = normalizeVarietyKey(variety);
+      const vRaw = String(variety || '').trim().toUpperCase();
+      const rep = String(repeat || '').trim();
+      const pid = String(plantId || '').trim();
+      const d = String(dai || '').trim();
+      const sd = normalizeSideKey(side);
+      if (!vClean || !rep || !pid || !d || !sd) return null;
+
+      const key1 = `${vClean}|${rep}|${pid}|${d}|${sd}`;
+      if (rankLookup[key1] !== undefined) return rankLookup[key1];
+
+      const key2 = `${vRaw}|${rep}|${pid}|${d}|${sd}`;
+      if (rankLookup[key2] !== undefined) return rankLookup[key2];
+
+      return null;
+    }
+
+    function updateExcelStatusUI() {
+      const el = document.getElementById('excelStatus');
+      const clearBtn = document.getElementById('clearExcelBtn');
+      const count = Object.keys(rankLookup).length;
+      if (count > 0) {
+        el.className = 'text-[11px] px-2 py-1 rounded bg-emerald-950/60 border border-emerald-700/60 text-emerald-300 flex items-center justify-between';
+        el.querySelector('span').textContent = `Rank表：已載入 ${count} 筆 (${rankLookupMeta.fileName || 'Excel'})`;
+        clearBtn.classList.remove('hidden');
+      } else {
+        el.className = 'text-[11px] px-2 py-1 rounded bg-zinc-950 border border-zinc-800 text-zinc-400 flex items-center justify-between';
+        el.querySelector('span').textContent = 'Rank表：尚未載入';
+        clearBtn.classList.add('hidden');
+      }
+      refreshExcelMatchPreview();
+    }
+
+    // 根據目前屬性面板的「品系、重複、個體、DAI」，即時更新 UP/DOWN 預覽與 Rank 下拉選單
+    function refreshExcelMatchPreview(applyToRankDropdown = true) {
+      const previewEl = document.getElementById('excelMatchPreview');
+      const upBadge = document.getElementById('upPreviewRank');
+      const downBadge = document.getElementById('downPreviewRank');
+      const rankSelect = document.getElementById('attrRank');
+      const rankSrcBadge = document.getElementById('rankSourceBadge');
+
+      const variety = document.getElementById('attrVariety').value.trim();
+      const repeat = document.getElementById('attrRepeat').value.trim();
+      const plantId = document.getElementById('attrPlantId').value;
+      const dai = document.getElementById('metaDai').value.trim();
+
+      if (Object.keys(rankLookup).length === 0) {
+        previewEl.className = 'text-[11px] px-2.5 py-1.5 rounded bg-zinc-950 border border-zinc-800 text-zinc-500 flex items-center justify-between';
+        previewEl.innerHTML = '<span>未載入 Excel 對照表（將使用手動選取的 Rank）</span>';
+        upBadge.textContent = `R${rankSelect.value}`;
+        downBadge.textContent = `R${rankSelect.value}`;
+        return;
+      }
+
+      const upRank = lookupExcelRank(variety, repeat, plantId, dai, 'Up');
+      const downRank = lookupExcelRank(variety, repeat, plantId, dai, 'Down');
+
+      upBadge.textContent = upRank !== null ? `R${upRank}` : '無資料';
+      downBadge.textContent = downRank !== null ? `R${downRank}` : '無資料';
+
+      if (upRank !== null || downRank !== null) {
+        previewEl.className = 'text-[11px] px-2.5 py-1.5 rounded bg-emerald-950/50 border border-emerald-700/60 text-emerald-300 flex items-center justify-between';
+        previewEl.innerHTML = `
+          <span>✅ Excel 對應 [${variety} R${repeat} #${plantId} ${dai}DAI]</span>
+          <span class="font-mono font-bold">UP:${upRank ?? '-'} / DOWN:${downRank ?? '-'}</span>
+        `;
+
+        // 若目前沒有鎖定既有框（準備標註新框），自動把預設 Rank 下拉選單切到目前工具對應的 Excel Rank
+        if (applyToRankDropdown && selectedIndex < 0) {
+          const targetRank = activeTool === 'DOWN_symptom' ? downRank : upRank;
+          if (targetRank !== null) {
+            rankSelect.value = String(targetRank);
+            rankSrcBadge.textContent = 'Excel自動';
+            rankSrcBadge.className = 'text-[9px] px-1 rounded bg-emerald-950 text-emerald-400 border border-emerald-700/50';
+          }
+        }
+      } else {
+        previewEl.className = 'text-[11px] px-2.5 py-1.5 rounded bg-amber-950/40 border border-amber-700/50 text-amber-300 flex items-center justify-between';
+        previewEl.innerHTML = `
+          <span>⚠️ Excel 查無 [${variety || '?'} R${repeat || '?'} #${plantId} ${dai || '?'}DAI]</span>
+          <span class="text-[10px]">請核對上方資訊或手動選 Rank</span>
+        `;
+        if (applyToRankDropdown && selectedIndex < 0) {
+          rankSrcBadge.textContent = '手動';
+          rankSrcBadge.className = 'text-[9px] px-1 rounded bg-zinc-800 text-zinc-400';
+        }
+      }
+    }
+
+    // 解析上傳的 Excel / CSV 檔案
+    document.getElementById('excelInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const data = new Uint8Array(ev.target.result);
+          const workbook = XLSX.read(data, { type: 'array' });
+          const newLookup = {};
+          let parsedCount = 0;
+
+          workbook.SheetNames.forEach(sheetName => {
+            const sheet = workbook.Sheets[sheetName];
+            const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: null });
+            if (!rows || rows.length < 2) return;
+
+            const headerRow = rows[0].map(h => (h !== null ? String(h).trim() : ''));
+            // 支援同一工作表內並排多組欄位（如 Sheet2 的 Repeat 1 與 Repeat 2 並排）
+            const tableBlocks = [];
+            headerRow.forEach((colName, colIdx) => {
+              if (/^variety(\.\d+)?$/i.test(colName)) {
+                tableBlocks.push({
+                  varIdx: colIdx,
+                  repIdx: colIdx + 1,
+                  indIdx: colIdx + 2,
+                  sideIdx: colIdx + 3,
+                  daiIdx: colIdx + 4,
+                  rankIdx: colIdx + 5
+                });
+              }
+            });
+
+            // 若無標準 Variety 表頭，嘗試比對 CSV 格式 (Variety, Repeat, Plant_ID, Type, DAI, Rank)
+            if (tableBlocks.length === 0) {
+              const vIdx = headerRow.findIndex(h => /^variety$/i.test(h));
+              const rIdx = headerRow.findIndex(h => /^repeat$/i.test(h));
+              const iIdx = headerRow.findIndex(h => /^(individual|plant_id|id)$/i.test(h));
+              const sIdx = headerRow.findIndex(h => /^(side|type)$/i.test(h));
+              const dIdx = headerRow.findIndex(h => /^dai$/i.test(h));
+              const rkIdx = headerRow.findIndex(h => /^rank$/i.test(h));
+              if (vIdx >= 0 && rIdx >= 0 && iIdx >= 0 && sIdx >= 0 && dIdx >= 0 && rkIdx >= 0) {
+                tableBlocks.push({ varIdx: vIdx, repIdx: rIdx, indIdx: iIdx, sideIdx: sIdx, daiIdx: dIdx, rankIdx: rkIdx });
+              }
+            }
+
+            for (let r = 1; r < rows.length; r++) {
+              const row = rows[r];
+              tableBlocks.forEach(blk => {
+                const rawVar = row[blk.varIdx];
+                const rawRep = row[blk.repIdx];
+                const rawInd = row[blk.indIdx];
+                const rawSide = row[blk.sideIdx];
+                const rawDai = row[blk.daiIdx];
+                const rawRank = row[blk.rankIdx];
+
+                if (rawVar === null || rawRep === null || rawInd === null || rawSide === null || rawDai === null || rawRank === null || rawRank === '') return;
+
+                const vClean = normalizeVarietyKey(rawVar);
+                const vRaw = String(rawVar).trim().toUpperCase();
+                const rep = String(rawRep).trim();
+                const ind = String(rawInd).trim();
+                const side = normalizeSideKey(rawSide);
+                const dai = String(rawDai).replace(/dai/i, '').trim();
+                const rank = String(Math.round(Number(rawRank)));
+
+                if (!vClean || !side || isNaN(Number(rawRank))) return;
+
+                newLookup[`${vClean}|${rep}|${ind}|${dai}|${side}`] = rank;
+                newLookup[`${vRaw}|${rep}|${ind}|${dai}|${side}`] = rank;
+                parsedCount++;
+              });
+            }
+          });
+
+          if (parsedCount === 0) {
+            alert('在檔案中找不到符合格式（Variety / Repeat / Individual / Side / DAI / Rank）的資料！');
+            return;
+          }
+
+          rankLookup = newLookup;
+          rankLookupMeta = { fileName: file.name, count: parsedCount };
+          localStorage.setItem(EXCEL_STORAGE_KEY, JSON.stringify({ lookup: rankLookup, meta: rankLookupMeta }));
+          updateExcelStatusUI();
+          alert(`成功匯入 Excel Rank 對照表！共載入 ${parsedCount} 筆試驗等級資料。`);
+        } catch (err) {
+          console.error(err);
+          alert('讀取 Excel 檔案失敗，請確認檔案格式是否正確！');
+        }
+      };
+      reader.readAsArrayBuffer(file);
+      e.target.value = '';
+    });
+
+    document.getElementById('clearExcelBtn').addEventListener('click', () => {
+      if (confirm('確定要清除已載入的 Excel Rank 對照表嗎？')) {
+        rankLookup = {};
+        rankLookupMeta = { fileName: '', count: 0 };
+        localStorage.removeItem(EXCEL_STORAGE_KEY);
+        updateExcelStatusUI();
+      }
+    });
+
     // ================= 初始化與暫存 =================
     function loadFromStorage() {
       try {
-        const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('orchid_annotator_v12_data');
+        const savedExcel = localStorage.getItem(EXCEL_STORAGE_KEY);
+        if (savedExcel) {
+          const parsedEx = JSON.parse(savedExcel);
+          rankLookup = parsedEx.lookup || {};
+          rankLookupMeta = parsedEx.meta || { fileName: '已暫存', count: 0 };
+          updateExcelStatusUI();
+        }
+
+        const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('orchid_annotator_v13_data') || localStorage.getItem('orchid_annotator_v12_data');
         if (saved) {
           projectData = JSON.parse(saved);
           const count = Object.keys(projectData).length;
@@ -335,6 +587,7 @@
     document.getElementById('clearStorageBtn').addEventListener('click', () => {
       if (confirm('確定要清除瀏覽器內的所有標註暫存嗎？建議先下載 .json 備份！')) {
         localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem('orchid_annotator_v13_data');
         localStorage.removeItem('orchid_annotator_v12_data');
         projectData = {};
         setSelectedIndex(-1);
@@ -363,14 +616,23 @@
       let dai = '';
       let varieties = [];
       let vendor = '';
+      let repeat = '1';
 
-      parts.forEach(p => {
-        if (/^mock$/i.test(p)) {
+      const knownVendors = ['JHONG', 'SOGO', 'TAI', 'SHULONG', 'SHU'];
+
+      parts.forEach((p, idx) => {
+        if (idx === 0 && knownVendors.includes(p.toUpperCase())) {
+          vendor = p.toUpperCase();
+        } else if (/^mock$/i.test(p)) {
           treatment = 'Mock';
         } else if (/^inoc/i.test(p)) {
           treatment = 'Inoculated';
         } else if (/^(\d+)dai$/i.test(p)) {
           dai = p.match(/^(\d+)dai$/i)[1];
+        } else if (/^(?:r|rep|repeat)(\d+)$/i.test(p)) {
+          repeat = p.match(/^(?:r|rep|repeat)(\d+)$/i)[1];
+        } else if (/^\d+-\d+$/.test(p) && idx >= 2 && !/^\d{3}-\d+$/.test(p)) {
+          // 排除個體範圍如 1-7、8-14，保留品系編號如 355-1、288-4
         } else if (/^[A-Za-z0-9-]+$/.test(p)) {
           varieties.push(p);
         }
@@ -381,7 +643,8 @@
         variety: varieties[0] || '',
         varieties,
         treatment,
-        dai
+        dai,
+        repeat
       };
     }
 
@@ -411,7 +674,6 @@
       return projectData[filename];
     }
 
-    // 計算同張照片內是否有重複的 (variety + repeat + plantId + type)
     function findDuplicateIndices(rec) {
       const counts = {};
       const items = rec.items || [];
@@ -551,8 +813,10 @@
       document.getElementById('metaVendor').value = rec.meta.vendor || '';
       document.getElementById('metaTreatment').value = rec.meta.treatment || 'Inoculated';
       document.getElementById('metaDai').value = rec.meta.dai || '';
+      if (rec.meta.repeat) document.getElementById('attrRepeat').value = rec.meta.repeat;
       document.getElementById('attrVariety').value = '';
       rebuildVarietyDropdown(rec);
+      refreshExcelMatchPreview(true);
     }
 
     ['metaVendor', 'metaTreatment', 'metaDai'].forEach(id => {
@@ -562,19 +826,21 @@
         rec.meta.vendor = document.getElementById('metaVendor').value.trim();
         rec.meta.treatment = document.getElementById('metaTreatment').value;
         rec.meta.dai = document.getElementById('metaDai').value.trim();
+        refreshExcelMatchPreview(true);
         saveToStorage();
         renderAnnotationList();
         draw();
       });
     });
 
-    // 品系下拉選單與文字框連動 -> 立即寫入目前選取的方框
+    // 品系下拉選單與文字框連動 -> 立即寫入目前選取的方框，並更新 Excel Rank 預覽
     document.getElementById('varietySelect').addEventListener('change', (e) => {
       const val = e.target.value;
       if (val) {
         document.getElementById('attrVariety').value = val;
         applyVarietyToSelected(val);
       }
+      refreshExcelMatchPreview(true);
     });
 
     document.getElementById('attrVariety').addEventListener('input', (e) => {
@@ -583,6 +849,7 @@
       const hasOption = Array.from(selectEl.options).some(opt => opt.value === val);
       selectEl.value = hasOption ? val : '';
       if (val) applyVarietyToSelected(val);
+      refreshExcelMatchPreview(true);
     });
 
     function applyVarietyToSelected(newVar) {
@@ -665,6 +932,8 @@
       } else if (tool === 'scale_bar') {
         scaleBtn.className = 'flex-1 bg-cyan-700 border border-cyan-400 text-white rounded px-2 py-1 font-bold transition';
       }
+
+      refreshExcelMatchPreview(true);
     }
 
     document.getElementById('toolUpBtn').addEventListener('click', () => setTool('UP_symptom'));
@@ -690,10 +959,11 @@
       }
     });
 
-    // 屬性修改（支援 input 與 change，輸入完數字不需按 Enter 也即時同步至選取框）
-    ['attrRepeat', 'attrPlantId', 'attrRank'].forEach(id => {
+    // 1. Repeat / Plant_ID 修改 -> 更新 Excel Rank 預覽；若有選取框則同步更新屬性
+    ['attrRepeat', 'attrPlantId'].forEach(id => {
       const el = document.getElementById(id);
       const handler = () => {
+        refreshExcelMatchPreview(true);
         if (!currentFileName || selectedIndex < 0) return;
         const rec = projectData[currentFileName];
         const item = rec?.items[selectedIndex];
@@ -701,7 +971,6 @@
 
         item.repeat = document.getElementById('attrRepeat').value.trim() || '1';
         item.plantId = document.getElementById('attrPlantId').value;
-        item.rank = document.getElementById('attrRank').value;
         saveToStorage();
         renderAnnotationList();
         renderFileList();
@@ -709,6 +978,26 @@
       };
       el.addEventListener('change', handler);
       el.addEventListener('input', handler);
+    });
+
+    // 2. 手動修改 Rank 下拉選單 -> 立即覆寫目前選取框，並標記為手動修改
+    document.getElementById('attrRank').addEventListener('change', () => {
+      const newRank = document.getElementById('attrRank').value;
+      const rankSrcBadge = document.getElementById('rankSourceBadge');
+      rankSrcBadge.textContent = '✎手動';
+      rankSrcBadge.className = 'text-[9px] px-1 rounded bg-sky-950 text-sky-300 border border-sky-700/60';
+
+      if (!currentFileName || selectedIndex < 0) return;
+      const rec = projectData[currentFileName];
+      const item = rec?.items[selectedIndex];
+      if (!item || item.type === 'scale_bar') return;
+
+      item.rank = newRank;
+      item.rankSource = 'manual';
+      saveToStorage();
+      renderAnnotationList();
+      renderFileList();
+      draw();
     });
 
     // ================= Canvas 座標轉換與視角控制 =================
@@ -762,6 +1051,7 @@
         if (selectedIndex >= 0 && currentFileName) {
           projectData[currentFileName].items.splice(selectedIndex, 1);
           setSelectedIndex(-1);
+          refreshExcelMatchPreview(true);
           saveToStorage();
           renderAnnotationList();
           renderFileList();
@@ -788,6 +1078,7 @@
         updateScaleDisplay();
       }
       setSelectedIndex(-1);
+      refreshExcelMatchPreview(true);
       saveToStorage();
       renderAnnotationList();
       renderFileList();
@@ -901,7 +1192,7 @@
         return;
       }
 
-      // 4. 單擊生成固定邊長正方形框（建立即自動選取，可直接修改右側品系/個體數）
+      // 4. 單擊生成固定邊長正方形框 -> 自動查詢 Excel Rank（UP 抓 Up，DOWN 抓 Down）
       if (!rec.pxPerMm) {
         alert('請先點擊右側「📏 畫比例尺」標定比例尺，才能依據實際 mm 尺寸生成固定方框！');
         return;
@@ -910,6 +1201,14 @@
       const currentVar = document.getElementById('attrVariety').value.trim() || 'Unknown';
       const currentRep = document.getElementById('attrRepeat').value.trim() || '1';
       const currentPid = document.getElementById('attrPlantId').value;
+      const currentDai = document.getElementById('metaDai').value.trim();
+      const sideLabel = activeTool === 'DOWN_symptom' ? 'Down' : 'Up';
+
+      // 優先從 Excel 對應表取得該側 (Up 或 Down) 的 Rank
+      const autoExcelRank = lookupExcelRank(currentVar, currentRep, currentPid, currentDai, sideLabel);
+      const finalRank = autoExcelRank !== null ? autoExcelRank : document.getElementById('attrRank').value;
+      const rankSource = autoExcelRank !== null ? 'excel' : 'manual';
+
       const sizeMm = parseFloat(document.getElementById('boxSizeMm').value) || 10;
       const sidePx = sizeMm * rec.pxPerMm;
 
@@ -918,7 +1217,8 @@
         variety: currentVar,
         repeat: currentRep,
         plantId: currentPid,
-        rank: document.getElementById('attrRank').value,
+        rank: finalRank,
+        rankSource: rankSource,
         x: imgPt.x - sidePx / 2,
         y: imgPt.y - sidePx / 2,
         w: sidePx,
@@ -926,11 +1226,11 @@
       };
 
       rec.items.push(newBox);
-      // 立刻鎖定選取新建立的框，讓使用者接下來直接切換品系或個體數時會即時更新這個新框
       setSelectedIndex(rec.items.length - 1);
       rebuildVarietyDropdown(rec);
       document.getElementById('attrVariety').value = currentVar;
       document.getElementById('varietySelect').value = currentVar;
+      syncSelectedBoxToInputs(newBox);
 
       saveToStorage();
       renderAnnotationList(true);
@@ -1038,7 +1338,18 @@
       }
       if (item.repeat) document.getElementById('attrRepeat').value = item.repeat;
       if (item.plantId) document.getElementById('attrPlantId').value = item.plantId;
-      if (item.rank !== undefined && item.rank !== null) document.getElementById('attrRank').value = item.rank;
+      if (item.rank !== undefined && item.rank !== null) {
+        document.getElementById('attrRank').value = String(item.rank);
+      }
+      const rankSrcBadge = document.getElementById('rankSourceBadge');
+      if (item.rankSource === 'excel') {
+        rankSrcBadge.textContent = 'Excel自動';
+        rankSrcBadge.className = 'text-[9px] px-1 rounded bg-emerald-950 text-emerald-400 border border-emerald-700/50';
+      } else {
+        rankSrcBadge.textContent = '✎手動';
+        rankSrcBadge.className = 'text-[9px] px-1 rounded bg-sky-950 text-sky-300 border border-sky-700/60';
+      }
+      refreshExcelMatchPreview(false);
     }
 
     // ================= 繪圖渲染 =================
@@ -1084,7 +1395,8 @@
 
           const sideMm = rec.pxPerMm ? (it.w / rec.pxPerMm).toFixed(1) + 'mm' : '';
           const dupPrefix = isDup ? '⚠️重 ' : '';
-          const tag = `${dupPrefix}${it.variety || ''} ${it.type === 'UP_symptom' ? 'UP' : 'DOWN'} #${it.plantId} R${it.rank} (${sideMm})`;
+          const manualMark = it.rankSource === 'manual' ? '✎' : '';
+          const tag = `${dupPrefix}${it.variety || ''} ${it.type === 'UP_symptom' ? 'UP' : 'DOWN'} #${it.plantId} R${it.rank}${manualMark} (${sideMm})`;
           ctx.font = `bold ${12 / scale}px sans-serif`;
           const textW = ctx.measureText(tag).width;
           ctx.fillStyle = isSelected ? '#0284c7' : (isDup ? '#ca8a04' : color);
@@ -1182,10 +1494,13 @@
           const sideMm = rec.pxPerMm ? `${(it.w / rec.pxPerMm).toFixed(1)}mm` : '';
           const badgeColor = it.type === 'UP_symptom' ? 'text-rose-400' : 'text-orange-400';
           const dupTag = isDup ? `<span class="text-amber-400 font-bold mr-1">⚠️重</span>` : '';
+          const srcTag = it.rankSource === 'excel'
+            ? `<span class="text-[10px] text-emerald-400 ml-0.5" title="Excel自動帶入">表</span>`
+            : `<span class="text-[10px] text-sky-400 ml-0.5" title="手動修改">✎</span>`;
           div.innerHTML = `
             <span class="truncate">
               ${dupTag}<strong class="${badgeColor}">${it.type === 'UP_symptom' ? 'UP' : 'DOWN'}</strong>
-              ${it.variety} R${it.repeat} #${it.plantId} | Rank:${it.rank} (${sideMm})
+              ${it.variety} R${it.repeat} #${it.plantId} | Rank:${it.rank}${srcTag} (${sideMm})
             </span>
             <button class="text-zinc-500 hover:text-red-400 font-bold px-1 shrink-0">×</button>
           `;
@@ -1230,7 +1545,7 @@
     document.getElementById('exportCsvBtn').addEventListener('click', () => {
       const headers = [
         'Filename', 'Vendor', 'Variety', 'Treatment', 'DAI',
-        'Repeat', 'Plant_ID', 'Type', 'Rank', 'Status',
+        'Repeat', 'Plant_ID', 'Type', 'Rank', 'Rank_Source', 'Status',
         'Box_Width_mm', 'Box_Height_mm', 'Box_Area_mm2',
         'px_per_mm', 'x_px', 'y_px', 'w_px', 'h_px'
       ];
@@ -1248,7 +1563,7 @@
 
           rows.push([
             fname, m.vendor || '', it.variety || m.variety || '', m.treatment || '', m.dai || '',
-            it.repeat || '', it.plantId || '', it.type, it.rank ?? '', 'Normal',
+            it.repeat || '', it.plantId || '', it.type, it.rank ?? '', it.rankSource || 'manual', 'Normal',
             wMm, hMm, areaMm2,
             ppm ? ppm.toFixed(4) : '',
             Math.round(it.x), Math.round(it.y), Math.round(it.w), Math.round(it.h)
@@ -1258,7 +1573,7 @@
         (rec.missingPlants || []).forEach(mp => {
           rows.push([
             fname, m.vendor || '', mp.variety || m.variety || '', m.treatment || '', m.dai || '',
-            mp.repeat || '', mp.plantId || '', 'Missing_Plant', '', 'Missing',
+            mp.repeat || '', mp.plantId || '', 'Missing_Plant', '', '', 'Missing',
             '', '', '',
             ppm ? ppm.toFixed(4) : '', '', '', '', ''
           ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
